@@ -94,6 +94,11 @@ def other_systems() -> list[dict]:
     return res
 
 
+def netinstall() -> bool:
+    """ISO leggera: il sistema si scarica durante l'installazione (serve la rete)."""
+    return Path("/usr/share/qube-os/netinstall").exists()
+
+
 def online() -> bool:
     code, out = _run(["nmcli", "-t", "networking", "connectivity", "check"], timeout=10)
     return out.strip() == "full"

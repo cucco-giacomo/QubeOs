@@ -55,6 +55,13 @@ def online() -> bool:
 def image_for(variant: str) -> tuple[str, str]:
     """(immagine da installare, riferimento per gli aggiornamenti)."""
     target = f"{REG}/{variant}:stable"
+    have_local = run(["podman", "image", "exists", LOCAL], check=False).returncode == 0
+    if not have_local:                       # ISO leggera: il sistema si scarica adesso
+        if not online():
+            fail("serve la connessione a Internet: questa ISO scarica il sistema durante l'installazione")
+        say(6, "Scarico Qube OS (qualche minuto)")
+        run(["podman", "pull", target])
+        return target, target
     if LOCAL.split("/")[-1].split(":")[0] == variant:
         return LOCAL, target
     if online():

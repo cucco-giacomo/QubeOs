@@ -4,9 +4,14 @@ set -euxo pipefail
 mkdir -p "$(realpath /root)"
 mount -o remount,rw /proc/sys || true
 
-# 1. l'immagine da installare, già nella ISO
-podman pull "$IMAGE"
+# 1. l'immagine da installare: nella ISO completa è già dentro (si installa senza rete); nella ISO leggera
+#    si scarica durante l'installazione
 echo "$IMAGE" >/usr/share/qube-os/live-image
+if [ "${EMBED:-1}" = "1" ]; then
+    podman pull "$IMAGE"
+else
+    touch /usr/share/qube-os/netinstall
+fi
 
 # 2. kernel di Fedora firmato (con Secure Boot acceso il kernel di Bazzite non parte finché non si registra la
 #    chiave; nell'installer bastano i driver del kernel standard: Bluetooth, xpad, hid-playstation,

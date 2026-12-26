@@ -6,6 +6,7 @@
 ARG IMAGE=ghcr.io/cia0000/qubeos:stable
 FROM ${IMAGE}
 ARG IMAGE
+ARG EMBED=1
 COPY os/iso/live.sh /tmp/live.sh
 COPY os/iso/iso.yaml /tmp/iso.yaml
-RUN --mount=type=cache,dst=/var/cache/libdnf5 IMAGE="${IMAGE}" bash /tmp/live.sh && rm -f /tmp/live.sh /tmp/iso.yaml
+RUN --mount=type=cache,dst=/var/cache/libdnf5 IMAGE="${IMAGE}" EMBED="${EMBED}" bash /tmp/live.sh && rm -f /tmp/live.sh /tmp/iso.yaml

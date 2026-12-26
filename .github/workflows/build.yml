@@ -57,6 +57,14 @@ jobs:
     needs: image
     if: github.event_name == 'workflow_dispatch' && inputs.build_iso
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - kind: completa          # il sistema è già dentro: si installa anche senza Internet
+            embed: 1
+          - kind: leggera           # il sistema si scarica durante l'installazione
+            embed: 0
     steps:
       - uses: actions/checkout@v4
       - uses: ublue-os/remove-unwanted-software@v9
@@ -64,7 +72,8 @@ jobs:
       - name: Immagine live
         run: |
           sudo podman build --cap-add sys_admin --security-opt label=disable \
-            -f os/iso/Containerfile --build-arg IMAGE=$REGISTRY/qubeos:stable -t qubeos-live .
+            -f os/iso/Containerfile --build-arg IMAGE=$REGISTRY/qubeos:stable --build-arg EMBED=${{ matrix.embed }} \
+            -t qubeos-live .
       - name: ISO (Titanoboa)
         id: iso
         uses: ublue-os/titanoboa@main
@@ -72,10 +81,10 @@ jobs:
           image-ref: localhost/qubeos-live:latest
       - name: Nome e controllo
         run: |
-          mkdir -p out && mv ${{ steps.iso.outputs.iso-dest }} out/qubeos-installer.iso
-          (cd out && sha256sum qubeos-installer.iso | tee qubeos-installer.iso.sha256)
+          mkdir -p out && mv ${{ steps.iso.outputs.iso-dest }} out/qubeos-${{ matrix.kind }}.iso
+          (cd out && sha256sum qubeos-${{ matrix.kind }}.iso | tee qubeos-${{ matrix.kind }}.iso.sha256)
       - uses: actions/upload-artifact@v4
         with:
-          name: qubeos-iso
+          name: qubeos-iso-${{ matrix.kind }}
           path: out/
           retention-days: 7

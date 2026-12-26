@@ -214,14 +214,24 @@ class InstallerWizard(Wizard):
             threading.Thread(target=self._wifi_scan, daemon=True).start()
         opts = [Opt(n["ssid"], n["ssid"], f"{n['signal']}%" + (" · protetta" if n["secured"] else ""), icon="wifi")
                 for n in (self.wifi or [])[:8]]
-        opts.append(Opt("skip", "Installa senza rete", "Gli aggiornamenti dopo, appena c'è la connessione",
-                        icon="close"))
+        if not osinstall.netinstall():
+            opts.append(Opt("skip", "Installa senza rete", "Gli aggiornamenti dopo, appena c'è la connessione",
+                            icon="close"))
+        else:
+            opts.append(Opt("rescan", "Cerca di nuovo", "Questa chiavetta scarica Qube OS: serve Internet",
+                            icon="refresh"))
         sub = "Cerco le reti Wi-Fi…" if self.net_busy == "scan" else \
             ("Connessione…" if self.net_busy else "Con la rete Qube OS scarica i driver giusti già adesso")
 
         def choose(v):
             if v == "skip":
                 return None
+            if v == "rescan":
+                if osinstall.online():
+                    return None
+                self.wifi = None
+                self._go("network", 1, record=False)
+                return False
             net = next((n for n in self.wifi or [] if n["ssid"] == v), None)
             if net is None or self.net_busy:
                 return False

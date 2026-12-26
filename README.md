@@ -45,7 +45,9 @@ o su [ProtonDB](https://www.protondb.com).
 
 ## Installazione
 
-1. **Scarica** la ISO dalla pagina [Releases](../../releases).
+1. **Scarica** la ISO dalla pagina [Releases](../../releases). Ce ne sono due:
+   - **completa** (circa 8–10 GB): contiene già il sistema, si installa anche senza Internet;
+   - **leggera** (circa 4–5 GB): scarica il sistema durante l'installazione, serve una connessione.
 2. **Scrivila su una chiavetta** con [Fedora Media Writer](https://fedoraproject.org/workstation/download) o
    [Rufus](https://rufus.ie) (se Rufus lo chiede, scegli la modalità DD). Il contenuto della chiavetta verrà
    cancellato.
