@@ -1,0 +1,195 @@
+#!/usr/bin/python3
+"""Installazione di Qube OS dalla ISO live (come root; lo lancia l'installer di Qube con sudo).
+
+  qube-install plan.json
+
+Il piano (scritto dall'installer) dice disco, modo («disk»: tutto il disco · «alongside»: spazio libero accanto
+a un altro sistema), variante dei driver, utente e scelte da portare nel sistema installato. Su stdout righe
+«PROGRESS <percento> <testo>» per la barra dell'installer, «ERROR <testo>» se qualcosa va storto.
+
+L'immagine da installare è già nella ISO (containers-storage); se l'hardware vuole un'altra variante e c'è la
+rete, si scarica quella. bootc la installa (podman run … bootc install), poi in /var del sistema installato si
+lasciano install.json (per qube-firstboot), i controller Bluetooth associati e le reti Wi-Fi.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+REG = Path("/usr/share/qube-os/registry").read_text().strip() if Path("/usr/share/qube-os/registry").exists() \
+    else "ghcr.io/cia0000"
+LOCAL = Path("/usr/share/qube-os/live-image").read_text().strip() if Path("/usr/share/qube-os/live-image").exists() \
+    else f"{REG}/qubeos:stable"
+SB_KEY = "/usr/share/ublue-os/sb_pubkey.der"
+MOK_PASSWORD = "universalblue"        # la password di Universal Blue per registrare la chiave (MOK)
+
+
+def say(pct, msg):
+    print(f"PROGRESS {int(pct)} {msg}", flush=True)
+
+
+def fail(msg):
+    print(f"ERROR {msg}", flush=True)
+    sys.exit(1)
+
+
+def run(argv, check=True, **kw):
+    print("+", " ".join(argv), file=sys.stderr, flush=True)
+    r = subprocess.run(argv, text=True, capture_output=True, **kw)
+    if r.stderr:
+        print(r.stderr[-4000:], file=sys.stderr, flush=True)
+    if check and r.returncode != 0:
+        fail(f"{argv[0]}: {(r.stderr or r.stdout).strip().splitlines()[-1] if (r.stderr or r.stdout).strip() else r.returncode}")
+    return r
+
+
+def online() -> bool:
+    return run(["curl", "-fsS", "-m", "8", "-o", "/dev/null", "https://ghcr.io/v2/"], check=False).returncode in (0, 22) \
+        and run(["nmcli", "-t", "networking", "connectivity"], check=False).stdout.strip() == "full"
+
+
+def image_for(variant: str) -> tuple[str, str]:
+    """(immagine da installare, riferimento per gli aggiornamenti)."""
+    target = f"{REG}/{variant}:stable"
+    if LOCAL.split("/")[-1].split(":")[0] == variant:
+        return LOCAL, target
+    if online():
+        say(6, "Scarico i driver giusti per la tua scheda video")
+        r = run(["podman", "pull", target], check=False)
+        if r.returncode == 0:
+            return target, target
+    # senza rete: si installa quella della ISO e i driver arrivano al primo avvio con la rete (qube-variant)
+    return LOCAL, f"{REG}/{LOCAL.split('/')[-1].split(':')[0]}:stable"
+
+
+def bootc(image: str, target_ref: str, args: list[str]):
+    cmd = ["podman", "run", "--rm", "--privileged", "--pid=host", "--security-opt", "label=type:unconfined_t",
+           "-v", "/dev:/dev", "-v", "/var/lib/containers:/var/lib/containers", "-v", "/mnt:/mnt",
+           image, "bootc", "install", *args, "--target-imgref", target_ref]
+    print("+", " ".join(cmd), file=sys.stderr, flush=True)
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    pct = 15
+    for ln in p.stdout:
+        print(ln.rstrip(), file=sys.stderr, flush=True)
+        low = ln.lower()
+        if "partition" in low or "mkfs" in low:
+            say(18, "Preparo il disco")
+        elif "fetching" in low or "layer" in low or "importing" in low:
+            pct = min(70, pct + 1)
+            say(pct, "Copio Qube OS sul disco")
+        elif "bootloader" in low or "bootupd" in low:
+            say(76, "Installo il menu d'avvio")
+    if p.wait() != 0:
+        fail("bootc non è riuscito a installare il sistema (dettagli nel registro)")
+
+
+def alongside(disk: str) -> str:
+    """Due partizioni nello spazio libero alla fine del disco: /boot (1 GiB) e il sistema (il resto).
+    Si usa la partizione EFI che c'è già. Restituisce la cartella montata da passare a bootc."""
+    say(10, "Preparo lo spazio libero")
+    run(["sfdisk", "--append", "--no-reread", disk], input=",1GiB,L\n,,L\n")
+    run(["partprobe", disk], check=False)
+    run(["udevadm", "settle"], check=False)
+    parts = json.loads(run(["lsblk", "-J", "-p", "-o", "NAME,PARTTYPE,FSTYPE", disk]).stdout)["blockdevices"][0]["children"]
+    esp = next((p["name"] for p in parts if (p.get("parttype") or "").lower() == "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"), None)
+    if not esp:
+        fail("nessuna partizione EFI sul disco: serve un PC con avvio UEFI")
+    boot, root = parts[-2]["name"], parts[-1]["name"]
+    run(["mkfs.ext4", "-F", "-L", "qube-boot", boot])
+    run(["mkfs.btrfs", "-f", "-L", "qube-root", root])
+    mnt = "/mnt/qube-target"
+    os.makedirs(mnt, exist_ok=True)
+    run(["mount", root, mnt])
+    os.makedirs(f"{mnt}/boot", exist_ok=True)
+    run(["mount", boot, f"{mnt}/boot"])
+    os.makedirs(f"{mnt}/boot/efi", exist_ok=True)
+    run(["mount", esp, f"{mnt}/boot/efi"])
+    return mnt
+
+
+def target_var(disk: str, mounted: str | None) -> tuple[str, list[str]]:
+    """La cartella /var del sistema installato (stateroot «default» di ostree)."""
+    mounts = []
+    root = mounted
+    if root is None:
+        parts = json.loads(run(["lsblk", "-J", "-p", "-o", "NAME,LABEL,FSTYPE", disk]).stdout)["blockdevices"][0]["children"]
+        dev = next((p["name"] for p in parts if p.get("label") in ("root", "qube-root")), parts[-1]["name"])
+        root = tempfile.mkdtemp(prefix="qube-root-")
+        run(["mount", dev, root])
+        mounts.append(root)
+    var = Path(root) / "ostree" / "deploy" / "default" / "var"
+    if not var.is_dir():
+        fail("sistema installato non trovato sul disco")
+    return str(var), mounts
+
+
+def carry_over(var: str, plan: dict):
+    say(84, "Porto le tue scelte nel sistema installato")
+    q = Path(var) / "lib" / "qube"
+    q.mkdir(parents=True, exist_ok=True)
+    data = {k: plan[k] for k in ("user", "system", "qube", "variant", "stamp") if k in plan}
+    data["mok_pending"] = plan.get("mok_pending", False)
+    (q / "install.json").write_text(json.dumps(data), encoding="utf-8")
+    os.chmod(q / "install.json", 0o600)
+    # controller e cuffie Bluetooth associati nell'installer: restano associati
+    bt = Path("/var/lib/bluetooth")
+    if bt.is_dir():
+        shutil.copytree(bt, Path(var) / "lib" / "bluetooth", dirs_exist_ok=True)
+    # reti Wi-Fi
+    nm = Path("/etc/NetworkManager/system-connections")
+    dst = q / "install-nm"
+    if nm.is_dir():
+        dst.mkdir(exist_ok=True)
+        for f in nm.glob("*.nmconnection"):
+            shutil.copy2(f, dst / f.name)
+    # i controller con mapping personalizzato già scelto (impostazioni di Qube dell'installer)
+    for d in ("lib/qube", "lib/bluetooth"):
+        run(["chcon", "-R", "--reference=/var/" + d.split("/")[0], str(Path(var) / d)], check=False)
+
+
+def secure_boot(plan: dict):
+    """Con Secure Boot acceso il kernel di Bazzite (firmato con la chiave di Universal Blue) parte solo dopo aver
+    registrato la chiave: al riavvio compare MokManager (schermata blu, si usa la tastiera)."""
+    r = run(["mokutil", "--sb-state"], check=False)
+    if "enabled" not in (r.stdout or "").lower() or not Path(SB_KEY).exists():
+        return
+    run(["mokutil", "--timeout", "-1"], check=False)
+    run(["mokutil", "--import", SB_KEY], check=False, input=f"{MOK_PASSWORD}\n{MOK_PASSWORD}\n")
+    plan["mok_pending"] = True
+    print("MOK", flush=True)
+
+
+def main():
+    plan = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    disk = plan["disk"]
+    if not re.fullmatch(r"/dev/(sd[a-z]+|nvme\d+n\d+|vd[a-z]+|mmcblk\d+)", disk):
+        fail("disco non valido")
+    say(2, "Controllo il disco")
+    image, target_ref = image_for(plan.get("variant", "qubeos"))
+    secure_boot(plan)
+    mounted = None
+    if plan.get("mode") == "alongside":
+        mounted = alongside(disk)
+        bootc(image, target_ref, ["to-filesystem", "--skip-fetch-check", mounted])
+    else:
+        say(10, "Preparo il disco")
+        run(["wipefs", "-a", disk], check=False)
+        bootc(image, target_ref, ["to-disk", "--wipe", "--filesystem", "btrfs", "--skip-fetch-check", disk])
+    var, mounts = target_var(disk, mounted)
+    carry_over(var, plan)
+    say(95, "Ultimi ritocchi")
+    run(["sync"], check=False)
+    for m in reversed(mounts):
+        run(["umount", "-R", m], check=False)
+    if mounted:
+        run(["umount", "-R", mounted], check=False)
+    say(100, "Installazione completata")
+    print("DONE", flush=True)
+
+
+if __name__ == "__main__":
+    main()

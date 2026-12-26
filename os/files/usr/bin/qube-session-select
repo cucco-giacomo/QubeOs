@@ -1,0 +1,18 @@
+#!/usr/bin/bash
+# qube-session-select qube|desktop [--no-logout]
+# Sceglie la sessione del prossimo accesso automatico (SDDM) e chiude quella attuale:
+# - da Qube (gamescope): Qube si chiude da solo dopo questo comando, la sessione finisce;
+# - dal desktop (Plasma): disconnessione; SDDM rientra subito (Relogin=true) nella sessione scelta.
+set -eu
+want="${1:-}"
+case "$want" in qube|desktop) ;; *) echo "uso: qube-session-select qube|desktop" >&2; exit 2 ;; esac
+pkexec /usr/libexec/qube/qube-system session "$want"
+echo "$want" >"${XDG_RUNTIME_DIR:-/tmp}/qube-session-next"
+[ "${2:-}" = "--no-logout" ] && exit 0
+if [ "${QUBE_SESSION:-}" = "gamescope" ]; then
+    exit 0                                   # ci pensa Qube chiudendosi
+fi
+# Plasma 6
+qdbus6 org.kde.Shutdown /Shutdown org.kde.Shutdown.logout 2>/dev/null ||
+    qdbus org.kde.ksmserver /KSMServer logout 0 0 0 2>/dev/null ||
+    loginctl terminate-session "${XDG_SESSION_ID:-}"

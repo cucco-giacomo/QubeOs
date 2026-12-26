@@ -1,0 +1,11 @@
+# ISO live con l'installer di Qube OS (per Titanoboa: ublue-os/titanoboa).
+#   podman build -f os/iso/Containerfile --build-arg IMAGE=ghcr.io/<utente>/qubeos:stable -t qubeos-live .
+# L'immagine live è Qube OS stesso più: kernel di Fedora firmato (parte anche con Secure Boot), initramfs
+# live, utente «liveuser» che entra da solo nella sessione dell'installer, e l'immagine da installare già
+# scaricata (così si installa anche senza rete).
+ARG IMAGE=ghcr.io/cia0000/qubeos:stable
+FROM ${IMAGE}
+ARG IMAGE
+COPY os/iso/live.sh /tmp/live.sh
+COPY os/iso/iso.yaml /tmp/iso.yaml
+RUN --mount=type=cache,dst=/var/cache/libdnf5 IMAGE="${IMAGE}" bash /tmp/live.sh && rm -f /tmp/live.sh /tmp/iso.yaml

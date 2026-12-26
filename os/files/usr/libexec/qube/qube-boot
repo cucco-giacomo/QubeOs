@@ -1,0 +1,273 @@
+#!/usr/bin/python3
+"""Menu d'avvio di Qube OS (GRUB, configurazione statica di bootupd).
+
+Il menu è nascosto: Qube OS parte da solo. Lo si vede quando sul PC c'è un altro sistema (Windows, un altro
+Linux…), con lo stile del tema scelto in Qube. Comandi (come root):
+
+  qube-boot check    all'avvio: cerca gli altri sistemi (os-prober). Se ce n'è uno nuovo lo segna in
+                     /var/lib/qube/boot.json (Qube lo dice all'utente) e al prossimo avvio il menu si vede.
+  qube-boot apply    scrive tema e voci in /boot/grub2 (custom.cfg, letto per ultimo da grub.cfg)
+  qube-boot render --out DIR   disegna il tema (sfondo, riquadro della voce scelta, caratteri)
+  qube-boot ack      gli altri sistemi nuovi sono stati visti
+
+Modalità (Impostazioni › Sistema › Menu d'avvio): auto = solo se c'è un altro sistema · always · never
+(nascosto: tenendo premuto Esc o Maiusc all'accensione compare lo stesso).
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+STATE = Path("/var/lib/qube")
+BOOT = Path("/boot/grub2")
+THEME_DIR = BOOT / "themes" / "qube"
+DEFAULTS = {"mode": "auto", "accent": "#6a00ff", "background": "#0e1016", "text": "#e8eaf0", "muted": "#8b91a3",
+            "style": "console"}
+OS_NAME = "Qube OS"
+
+
+def _run(argv, **kw):
+    try:
+        return subprocess.run(argv, capture_output=True, text=True, errors="replace", **kw)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return subprocess.CompletedProcess(argv, 127, "", str(e))
+
+
+def _json(path: Path, default):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+def _write(path: Path, data: str):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(data, encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def _os_name():
+    for ln in Path("/usr/lib/os-release").read_text().splitlines():
+        if ln.startswith("NAME="):
+            return ln.split("=", 1)[1].strip('"')
+    return OS_NAME
+
+
+# --------------------------------------------------------------------------- altri sistemi
+def probe() -> list[dict]:
+    """os-prober: «/dev/nvme0n1p1@/EFI/Microsoft/Boot/bootmgfw.efi:Windows Boot Manager:Windows:efi»."""
+    r = _run(["os-prober"], timeout=120)
+    out = []
+    for ln in r.stdout.splitlines():
+        parts = ln.split(":")
+        if len(parts) < 4:
+            continue
+        dev, name, short, kind = parts[0], parts[1], parts[2], parts[3]
+        part, _, loader = dev.partition("@")
+        uuid = _run(["blkid", "-s", "UUID", "-o", "value", part]).stdout.strip()
+        out.append({"id": f"{uuid}:{loader or kind}", "name": name or short, "short": short, "kind": kind,
+                    "device": part, "uuid": uuid, "loader": loader})
+    return out
+
+
+def check():
+    info = _json(STATE / "boot.json", {})
+    known = {s["id"] for s in info.get("systems", [])} | set(info.get("seen", []))
+    systems = probe()
+    new = [s for s in systems if s["id"] not in known]
+    info.update(systems=systems, new=[s["name"] for s in new] or info.get("new", []))
+    _write(STATE / "boot.json", json.dumps(info, indent=1))
+    apply(show_once=bool(new))
+
+
+def ack():
+    info = _json(STATE / "boot.json", {})
+    info["seen"] = sorted({s["id"] for s in info.get("systems", [])} | set(info.get("seen", [])))
+    info["new"] = []
+    _write(STATE / "boot.json", json.dumps(info, indent=1))
+
+
+# --------------------------------------------------------------------------- GRUB
+def _entries(systems) -> str:
+    out = []
+    for s in systems:
+        name = s["name"].replace("'", "")
+        if s["kind"] == "efi" and s["loader"] and s["uuid"]:
+            out.append(f"""menuentry '{name}' --class windows --class os {{
+    insmod part_gpt
+    insmod fat
+    search --no-floppy --fs-uuid --set=root {s['uuid']}
+    chainloader {s['loader']}
+}}""")
+        elif s["kind"] == "chain" and s["uuid"]:
+            out.append(f"""menuentry '{name}' --class windows --class os {{
+    insmod part_msdos
+    insmod ntfs
+    search --no-floppy --fs-uuid --set=root {s['uuid']}
+    chainloader +1
+}}""")
+    return "\n".join(out)
+
+
+def apply(show_once: bool = False):
+    cfg = {**DEFAULTS, **_json(STATE / "boot-theme.json", {})}
+    systems = _json(STATE / "boot.json", {}).get("systems", [])
+    remount = not os.access(BOOT, os.W_OK)
+    if remount:
+        _run(["mount", "-o", "remount,rw", "/boot"])
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            if render(Path(tmp), cfg):
+                if THEME_DIR.exists():
+                    shutil.rmtree(THEME_DIR)
+                shutil.copytree(tmp, THEME_DIR)
+        mode = cfg["mode"]
+        show = mode == "always" or (mode == "auto" and systems)
+        wait = 10 if mode == "always" else 5
+        # grub.cfg di bootupd mette timeout=1 e timeout_style=menu; menu_show_once_timeout (richiesta di
+        # mostrarlo una volta) li cambia prima di questo file: in quel caso il menu resta
+        timing = f"""if [ "${{timeout}}" = "1" -a "${{timeout_style}}" = "menu" ]; then
+  {'set timeout_style=menu' if show else 'set timeout_style=hidden'}
+  set timeout={wait if show else 1}
+fi"""
+        theme = """insmod all_video
+insmod gfxterm
+insmod png
+set gfxmode=auto
+terminal_output gfxterm
+if [ -f ${prefix}/themes/qube/theme.txt ]; then
+  loadfont ${prefix}/themes/qube/title.pf2
+  loadfont ${prefix}/themes/qube/item.pf2
+  loadfont ${prefix}/themes/qube/small.pf2
+  set theme=${prefix}/themes/qube/theme.txt
+  export theme
+fi"""
+        _write(BOOT / "custom.cfg", "# Qube OS: scritto da qube-boot, non modificare a mano\n"
+               f"{theme}\n{timing}\n{_entries(systems)}\n")
+        if show_once:
+            _run(["grub2-editenv", "-", "set", "menu_show_once_timeout=15"])
+    finally:
+        if remount:
+            _run(["mount", "-o", "remount,ro", "/boot"])
+
+
+# --------------------------------------------------------------------------- tema
+def _font(family: str) -> str:
+    r = _run(["fc-match", "-f", "%{file}", family])
+    return r.stdout.strip()
+
+
+def render(out: Path, cfg: dict | None = None) -> bool:
+    """Sfondo con il cubo di Qube nel colore d'accento, riquadro della voce scelta, caratteri .pf2."""
+    cfg = {**DEFAULTS, **(cfg or {})}
+    out.mkdir(parents=True, exist_ok=True)
+    try:
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        from PySide6.QtCore import QPointF, QRectF, Qt
+        from PySide6.QtGui import QColor, QGuiApplication, QImage, QPainter, QPolygonF, QRadialGradient
+    except ImportError:
+        return False
+    app = QGuiApplication.instance() or QGuiApplication(sys.argv[:1])
+    w, h = 1920, 1080
+    bg, accent = QColor(cfg["background"]), QColor(cfg["accent"])
+    img = QImage(w, h, QImage.Format_RGB32)
+    img.fill(bg)
+    p = QPainter(img)
+    p.setRenderHint(QPainter.Antialiasing)
+    glow = QRadialGradient(QPointF(w / 2, h * 0.32), h * 0.6)
+    c = QColor(accent)
+    c.setAlpha(70)
+    glow.setColorAt(0, c)
+    glow.setColorAt(1, QColor(0, 0, 0, 0))
+    p.fillRect(0, 0, w, h, glow)
+    # cubo isometrico: tre facce, l'accento in tre luminosità
+    cx, cy, s = w / 2, h * 0.2, 70.0
+    top = QPolygonF([QPointF(cx, cy - s), QPointF(cx + s * 0.87, cy - s / 2), QPointF(cx, cy), QPointF(cx - s * 0.87, cy - s / 2)])
+    left = QPolygonF([QPointF(cx - s * 0.87, cy - s / 2), QPointF(cx, cy), QPointF(cx, cy + s), QPointF(cx - s * 0.87, cy + s / 2)])
+    right = QPolygonF([QPointF(cx + s * 0.87, cy - s / 2), QPointF(cx, cy), QPointF(cx, cy + s), QPointF(cx + s * 0.87, cy + s / 2)])
+    p.setPen(Qt.NoPen)
+    for poly, f in ((top, 140), (left, 100), (right, 70)):
+        p.setBrush(accent.lighter(f) if f >= 100 else accent.darker(int(10000 / f)))
+        p.drawPolygon(poly)
+    p.end()
+    img.save(str(out / "background.png"))
+    # riquadro della voce scelta (9 pezzi: GRUB lo allarga alla voce)
+    sel = QColor(accent)
+    sel.setAlpha(235)
+    names = {"nw": (0, 0), "n": (1, 0), "ne": (2, 0), "w": (0, 1), "c": (1, 1), "e": (2, 1), "sw": (0, 2), "s": (1, 2),
+             "se": (2, 2)}
+    r = 10
+    full = QImage(3 * r, 3 * r, QImage.Format_ARGB32)
+    full.fill(Qt.transparent)
+    q = QPainter(full)
+    q.setRenderHint(QPainter.Antialiasing)
+    q.setPen(Qt.NoPen)
+    q.setBrush(sel)
+    q.drawRoundedRect(QRectF(0, 0, 3 * r, 3 * r), r, r)
+    q.end()
+    for name, (i, j) in names.items():
+        full.copy(i * r, j * r, r, r).save(str(out / f"select_{name}.png"))
+    del app
+    fam = {"retro": "Noto Sans Mono", "editoriale": "Noto Serif"}.get(cfg.get("style", ""), "Inter")
+    ttf = _font(fam) or _font("Noto Sans")
+    for name, size in (("title", 36), ("item", 26), ("small", 18)):
+        if ttf:
+            _run(["grub2-mkfont", "-s", str(size), "-n", f"Qube {name}", "-o", str(out / f"{name}.pf2"), ttf])
+    text, muted = cfg["text"], cfg["muted"]
+    (out / "theme.txt").write_text(f"""# Qube OS: tema del menu d'avvio (colori del tema di Qube)
+desktop-image: "background.png"
+desktop-color: "{cfg['background']}"
+title-text: ""
+terminal-font: "Qube small Regular {18}"
+terminal-box: ""
+
++ label {{
+    top = 34%  left = 0  width = 100%  height = 50
+    align = "center"  font = "Qube title Regular 36"  color = "{text}"
+    text = "{_os_name()}"
+}}
++ boot_menu {{
+    left = 32%  top = 44%  width = 36%  height = 38%
+    item_font = "Qube item Regular 26"  item_color = "{muted}"
+    selected_item_font = "Qube item Regular 26"  selected_item_color = "#ffffff"
+    item_height = 56  item_padding = 18  item_spacing = 10  icon_width = 0  icon_height = 0
+    selected_item_pixmap_style = "select_*.png"
+    scrollbar = false
+}}
++ progress_bar {{
+    id = "__timeout__"
+    left = 32%  top = 86%  width = 36%  height = 6
+    fg_color = "{cfg['accent']}"  bg_color = "{cfg['background']}"  border_color = "{cfg['background']}"
+    text = ""
+}}
++ label {{
+    top = 90%  left = 0  width = 100%  height = 30
+    align = "center"  font = "Qube small Regular 18"  color = "{muted}"
+    text = "Su e giù per scegliere · Invio per avviare"
+}}
+""", encoding="utf-8")
+    return True
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ""
+    if cmd == "check":
+        check()
+    elif cmd == "apply":
+        apply()
+    elif cmd == "ack":
+        ack()
+    elif cmd == "render":
+        out = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else Path(".")
+        sys.exit(0 if render(out) else 1)
+    else:
+        print(__doc__)
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()

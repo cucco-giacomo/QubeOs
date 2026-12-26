@@ -1,0 +1,15 @@
+PACCHETTI DI QUBE (suoni, sottofondi con punti di loop, icone)
+=============================================================
+
+Ogni sottocartella è un pacchetto. Struttura (formato 1):
+
+  <Nome>/pack.json                      nome, autore, versione, descrizione
+  <Nome>/suoni/<nome>/<nome>.mp3 (+ <nome>_2.mp3, … varianti scelte a caso)        move, back, tab, toggle, launch, error, enter (conferma),
+                                        guide, blade, edge (fine del menu), blocked (riquadro bloccato)
+  <Nome>/musica/<nome>/<nome>.mp3       amb_dash (dashboard), amb_store (Store)
+  <Nome>/musica/<nome>/loop.json        punti di loop: intro prima di loop_start, poi si ripete fino a loop_end
+  <Nome>/icone/<nome>.svg|.png          icone al posto di quelle di Qube
+
+Qube li propone in Impostazioni > Aspetto > Suoni (e > Icone se hanno icone). Quello che manca resta di Qube.
+Crea, controlla, prova ed esporta i pacchetti con il Qube Developer Kit («Qube Developer Kit.pyw»).
+Il pacchetto di serie, da usare come esempio, è in assets/packs/qube.

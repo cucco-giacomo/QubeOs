@@ -1,0 +1,19 @@
+#!/usr/bin/bash
+# All'accesso al desktop: se Qube ha chiesto di aprire un'app (accesso a un negozio, impostazioni Bluetooth…),
+# la apre; quando l'utente la chiude, si torna a Qube da soli.
+F="$HOME/.config/qube/desktop-once"
+[ -f "$F" ] || exit 0
+cmd=$(head -n1 "$F")
+rm -f "$F"
+[ -n "$cmd" ] || exit 0
+sleep 2
+notify-send -a Qube "Accedi e poi chiudi l'app" "Quando la chiudi si torna a Qube" 2>/dev/null || true
+# shellcheck disable=SC2086
+$cmd
+# le app di Flatpak a volte lasciano il processo principale e continuano: si aspetta che spariscano
+app=$(basename "${cmd%% *}")
+for _ in $(seq 1 3600); do
+    flatpak ps --columns=application 2>/dev/null | grep -qx "$app" || break
+    sleep 1
+done
+exec /usr/bin/qube-session-select qube

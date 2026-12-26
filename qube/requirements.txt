@@ -1,0 +1,10 @@
+# Su Qube OS questi pacchetti sono già nell'immagine (os/Containerfile, come RPM di Fedora dove ci sono).
+PySide6>=6.8          # 6.8+: audio decodificato per il visualizzatore
+pygame-ce>=2.5        # controller (SDL)
+python-xlib>=0.33     # finestre e atomi di gamescope
+evdev>=1.7            # controller come mouse e tastiera (uinput)
+mutagen>=1.47         # tag e copertine della musica
+soundfile>=0.13       # importazione dei CD in FLAC
+numpy>=1.26
+certifi>=2024.2       # certificati HTTPS
+python-vlc>=3.0       # DVD con la libvlc di sistema

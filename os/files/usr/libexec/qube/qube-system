@@ -1,0 +1,51 @@
+#!/usr/bin/bash
+# Operazioni da amministratore di Qube OS, chiamate da Qube con pkexec (regola polkit: utenti del posto,
+# sessione attiva, senza password). Ogni comando accetta solo argomenti noti.
+#   session qube|desktop        sessione del prossimo accesso automatico
+#   switch <variante>           driver video: bootc switch all'immagine della variante
+#   update                      scarica l'aggiornamento (vale dal riavvio)
+#   rollback                    al riavvio, la versione precedente
+#   boot '<json>'               menu d'avvio: quando mostrarlo e colori del tema
+#   boot-ack                    gli altri sistemi trovati sono stati visti dall'utente
+set -euo pipefail
+REG=$(cat /usr/share/qube-os/registry 2>/dev/null || echo ghcr.io/cia0000)
+STATE=/var/lib/qube
+mkdir -p "$STATE"
+
+case "${1:-}" in
+session)
+    case "${2:-}" in
+        qube) sess=qube.desktop ;;
+        desktop) sess=plasma.desktop ;;
+        *) echo "sessione sconosciuta" >&2; exit 2 ;;
+    esac
+    f=/etc/sddm.conf.d/qube.conf
+    if grep -q '^Session=' "$f"; then sed -i "s/^Session=.*/Session=$sess/" "$f"; else
+        sed -i "s/^\[Autologin\]/[Autologin]\nSession=$sess/" "$f"; fi
+    ;;
+switch)
+    case "${2:-}" in qubeos|qubeos-nvidia|qubeos-nvidia-legacy) ;; *) echo "variante sconosciuta" >&2; exit 2 ;; esac
+    bootc switch --enforce-container-sigpolicy "$REG/$2:stable" 2>&1 ||
+        bootc switch "$REG/$2:stable" 2>&1
+    echo "$2" >"$STATE/variant-next"
+    ;;
+update)
+    bootc upgrade 2>&1
+    ;;
+rollback)
+    bootc rollback 2>&1
+    ;;
+boot)
+    json="${2:-}"
+    printf '%s' "$json" | jq -e '.mode|test("^(auto|always|never)$")' >/dev/null || { echo "dati non validi" >&2; exit 2; }
+    printf '%s' "$json" | jq '{mode, accent, background, text, muted, style}' >"$STATE/boot-theme.json"
+    /usr/libexec/qube/qube-boot apply
+    ;;
+boot-ack)
+    /usr/libexec/qube/qube-boot ack
+    ;;
+*)
+    echo "comando sconosciuto" >&2
+    exit 2
+    ;;
+esac

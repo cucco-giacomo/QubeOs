@@ -1,0 +1,13 @@
+[Unit]
+Description=Qube OS: completa l'installazione (utente, lingua, rete, controller)
+ConditionPathExists=/var/lib/qube/install.json
+After=local-fs.target systemd-sysusers.service
+Before=display-manager.service systemd-user-sessions.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/qube/qube-firstboot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

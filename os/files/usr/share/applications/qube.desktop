@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Qube (finestra)
+Comment=Qube in una finestra del desktop
+Exec=/usr/bin/qube
+Icon=/usr/share/qube/app/assets/qube.png
+Categories=Game;

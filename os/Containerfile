@@ -1,0 +1,27 @@
+# Qube OS: immagine bootc (Fedora Atomic) basata su Bazzite (Universal Blue, licenza Apache-2.0).
+# Bazzite porta kernel per il gaming, driver Mesa/NVIDIA, codec, gamescope, Steam e i driver dei controller
+# (xone, xpadneo, hid-playstation, hid-nintendo); qui si aggiungono Qube, la sua sessione e i suoi servizi.
+#
+#   podman build -f os/Containerfile --build-arg BASE=bazzite              -t qubeos .
+#   podman build -f os/Containerfile --build-arg BASE=bazzite-nvidia-open  -t qubeos-nvidia .
+#   podman build -f os/Containerfile --build-arg BASE=bazzite-nvidia       -t qubeos-nvidia-legacy .
+ARG BASE=bazzite
+ARG BASE_TAG=stable
+FROM ghcr.io/ublue-os/${BASE}:${BASE_TAG}
+
+ARG VARIANT=qubeos
+ARG OS_NAME="Qube OS"
+ARG OS_VERSION=1.0
+ARG REGISTRY=ghcr.io/cia0000
+
+COPY os/files/ /
+COPY qube/ /usr/share/qube/app/
+COPY os/legal/ /usr/share/qube-os/legal/
+COPY os/build.sh /tmp/qube-build.sh
+
+RUN --mount=type=cache,dst=/var/cache/libdnf5 \
+    VARIANT="${VARIANT}" OS_NAME="${OS_NAME}" OS_VERSION="${OS_VERSION}" REGISTRY="${REGISTRY}" \
+    bash /tmp/qube-build.sh && rm -f /tmp/qube-build.sh && \
+    ostree container commit
+
+RUN bootc container lint

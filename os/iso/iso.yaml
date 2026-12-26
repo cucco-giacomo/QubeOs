@@ -1,0 +1,11 @@
+label: "QubeOS-Live"
+grub2:
+  default: 0
+  timeout: 3
+  entries:
+    - name: "Installa Qube OS"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb splash root=live:CDLABEL=QubeOS-Live enforcing=0 rd.live.image"
+      initrd: "/images/pxeboot/initrd.img"
+    - name: "Installa Qube OS (grafica di base)"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=QubeOS-Live enforcing=0 rd.live.image nomodeset"
+      initrd: "/images/pxeboot/initrd.img"

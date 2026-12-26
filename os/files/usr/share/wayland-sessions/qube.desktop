@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Qube
+Comment=Qube a schermo intero (sessione console)
+Exec=/usr/bin/qube-session
+Type=Application
+DesktopNames=gamescope

@@ -1,0 +1,40 @@
+#!/usr/bin/bash
+# Sessione di Qube: gamescope a schermo intero con Qube dentro (come una console).
+# Risoluzione, frequenza e uscita: quelle scelte in Qube (Impostazioni › Schermo), salvate in
+# ~/.config/environment.d/qube-display.conf. Se Qube si chiude da solo (crash) riparte; se si chiude perché
+# l'utente ha scelto la modalità desktop, la sessione finisce e SDDM apre il desktop.
+#   qube-session --installer   l'installer dalla ISO live
+set -u
+CONF="$HOME/.config/environment.d/qube-display.conf"
+[ -f "$CONF" ] && set -a && . "$CONF" && set +a
+
+args=(-e -f --xwayland-count 2 --adaptive-sync --hdr-enabled --hdr-itm-enabled)
+[ -n "${SCREEN_WIDTH:-}" ] && args+=(-W "$SCREEN_WIDTH" -w "$SCREEN_WIDTH")
+[ -n "${SCREEN_HEIGHT:-}" ] && args+=(-H "$SCREEN_HEIGHT" -h "$SCREEN_HEIGHT")
+[ -n "${CUSTOM_REFRESH_RATES:-}" ] && args+=(-r "${CUSTOM_REFRESH_RATES##*,}")
+[ -n "${QUBE_OUTPUT:-}" ] && args+=(-O "$QUBE_OUTPUT")
+[ -e /dev/dri/card0 ] || args+=(--backend headless)
+
+export QUBE_SESSION=gamescope
+export SDL_VIDEO_MINIMIZE_ON_FOCUS_LOSS=0
+export QT_QPA_PLATFORM=xcb               # Qube parla con gamescope via X11 (atomi STEAM_GAME / baselayer)
+export STEAM_USE_MANGOAPP=1
+
+SESSION_FILE="${XDG_RUNTIME_DIR:-/tmp}/qube-session-next"
+rm -f "$SESSION_FILE"
+tries=0
+while :; do
+    start=$(date +%s)
+    gamescope "${args[@]}" -- /usr/bin/qube --session "$@"
+    code=$?
+    next=$(cat "$SESSION_FILE" 2>/dev/null || true)
+    [ "$next" = "desktop" ] && exit 0                 # l'utente ha scelto il desktop
+    [ "$code" -eq 0 ] && [ "$next" != "restart" ] && exit 0
+    # crash: si riparte (ma se crasha subito tre volte di fila, si apre il desktop per non restare al nero)
+    if [ $(( $(date +%s) - start )) -lt 20 ]; then tries=$((tries + 1)); else tries=0; fi
+    if [ "$tries" -ge 3 ]; then
+        /usr/bin/qube-session-select desktop --no-logout
+        exit 1
+    fi
+    rm -f "$SESSION_FILE"
+done

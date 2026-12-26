@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Torna a Qube
+Name[en]=Return to Qube
+Comment=Chiude il desktop e riapre Qube a schermo intero
+Exec=/usr/bin/qube-session-select qube
+Icon=/usr/share/qube/app/assets/qube.png
+Categories=Game;System;

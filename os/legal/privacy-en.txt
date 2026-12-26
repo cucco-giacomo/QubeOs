@@ -1,0 +1,7 @@
+PRIVACY IN QUBE OS
+
+Qube OS has no accounts, collects no data about you and sends nothing to anyone. Your choices stay on your PC.
+
+It connects to: the image registry (ghcr.io) for system updates; Flathub when you install apps; Steam and Wikipedia for game artwork; SteamGridDB and the Steam Web API only with your own keys; the weather service for the city you type (automatic location is off until you turn it on). Store apps have their own privacy rules.
+
+No usage statistics, no device identifiers, no ads. Your data lives in ~/.local/share/qube and ~/.config/qube; a factory reset in Settings › System deletes it.

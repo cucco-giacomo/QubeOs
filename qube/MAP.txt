@@ -1,0 +1,1792 @@
+## appinput.py (233 righe) — Controller come mouse e tastiera per le app della TV pensate per il mouse (Netflix, Prime Video…).
+  def _device:49
+  def _send:65
+  def _mouse:74
+  def _key:83
+  def _flat:88
+  def press_keys:92
+  class MouseMode:97  __init__:98 reset:105 feed:115
+  class KeyMode:164  __init__:177 _wheel:184 reset:197 feed:201
+## appsart.py (104 righe) — Logo e screenshot delle app dello Store (YouTube, Netflix, Kodi, VLC…). Sono marchi e immagini di altri:
+  def folder:24
+  def path:28
+  def _tried:34
+  def _get:38
+  def _fetch_one:43
+  def fetch_all:86
+## audio.py (174 righe) — Uscita audio di Qube (Impostazioni › Audio).
+  def _qt:21
+  def _id:29
+  def outputs:37
+  def device:51
+  def _watch:75
+  def track:89
+  def _set:96
+  def apply:110
+  def configure:121
+  def choose:129
+  def _run:145
+  def set_system_default:154
+  def system_volume:162
+  def set_system_volume:173
+## audiodebug.py (140 righe) — Modalità di debug audio: un pannello in sovraimpressione (sempre in primo piano, non prende né focus né
+  class AudioDebug:17  __init__:18 start:28 stop:55 _music:59 _refresh:71 _build:78 paintEvent:117
+## audiofile.py (158 righe) — Lettura e scrittura dei file audio dei pacchetti (suoni dell'interfaccia e sottofondi).
+  def _key:31
+  def find:36
+  def _read_wave:45
+  def read:64
+  def info:98
+  def pcm16:107
+  def pcm_ready:122
+  def write_mp3:130
+  def to_mp3:138
+  def convert_tree:150
+## autoplay.py (10 righe) — Dischi a Qube: in Qube OS nessun altro programma si prende i CD audio e i DVD inseriti.
+  def apply:8
+## badges.py (271 righe) — Fasce dei giochi: come le console contrassegnano i giochi di un'altra piattaforma (una fascia in cima alla
+  def config_file:44
+  def config:49
+  def _pack_badges:76
+  def save:96
+  def style_for:108
+  def height:121
+  def portrait_aspect:128
+  def badge_family:138
+  def kind:146
+  def _image:153
+  def fit_text:164
+  def paint:182
+  def paint_qube:228
+## bigpicture.py (2883 righe) — qView: modalità a schermo intero per TV e controller (internamente "Big Picture").
+  def lib_filters:43
+  def _fmt_time:54
+  def _cap:61
+  class HintBar:68  __init__:72 px:79 set_hints:82 _hint_width:86 paintEvent:100
+  class BatteryChip:146  __init__:150 refresh:162 _text:178 sizeHint:181 paintEvent:185
+  class WeatherChip:218  __init__:222 _updated:233 _text:244 sizeHint:247 enterEvent:251 leaveEvent:255 mousePressEvent:259 paintEvent:263
+  class WeatherCard:286  __init__:290 showEvent:299 refresh:303 mousePressEvent:308 paintEvent:312
+  def _grab_content:370
+  class EdgeView:383  __init__:391 clear_peek:399 refresh_peek:404 _board:408 _fade:411 _strip:428 paintEvent:455 _paint_next:474
+  class SlideTransition:508  __init__:514 _set:530 _done:534 paintEvent:539
+  class _LateWindow:571  __init__:575 __getattr__:578
+  class Dashboard:582  __init__:597 px:707 _build_header:711 _toggle_weather_card:762 _library_page:779 open_minecraft:802 _set_solo:812 set_filter:845 _make_board:863 _builder:893 _settings_builder:931 _hub_select:937 _hub_nav_key:950 open_store_item:953 _set_store_mode:962 _sync_look_bar:980 _pivot_changed:987 _look_select:993 open_look:1007 open_store:1011 _home_builder:1023 _home_entries:1031 _save_home:1035 _home_rows:1040 pinned:1045 pin:1048 unpin:1058 show_options:1066 _focused_tile:1121 add_widget_menu:1132 _home_tile_names:1160 set_disc_slot:1182 set_home_density:1187 _add_widget:1199 _entry_index:1208 _refresh_friends:1213 _friends_ready:1220 _home_music_ready:1232 _compact_home:1239 reset_home:1244 start_home_edit:1250 _entry_size:1266 stop_home_edit:1270 _home_edit_key:1282 next_tip:1353 _show_all:1368 rebuild:1373 _update_count:1391 rapid:1396 set_tab:1400 _store_intro:1419 _set_tab:1443 hold_intro:1498 play_intro:1503 focus_current:1513 _store_changed:1524 _store_updated:1527 _music_changed:1530 _can_activate:1549 _activate:1559 _current_changed:1585 _tick:1655 _set_fade:1663 _bg_arrived:1667 _load_background:1671 resizeEvent:1692 _slide_done:1698 _refresh_peek:1702 _board_changed:1710 _place_edges:1715 show_nxe:1724 _hide_nxe:1746 leave_nxe:1758 eventFilter:1764 _tab_step:1778 swoosh:1783 keyPressEvent:1807 focusNextPrevChild:1883 _composed:1886 paint_background:1919 paintEvent:1927
+  def scale_for:1934
+  class BigPicture:1941  __init__:1946 _queue_intro:2094 _start_intro:2100 _begin_welcome:2117 start_tutorial:2124 _tutorial_closed:2132 _setup_done:2136 _intro_revealing:2141 _intro_done:2149 home_sound:2159 _away_now:2167 changeEvent:2177 resizeEvent:2187 showEvent:2205 bring_to_front:2209 _restore_focus:2218 show_launch:2264 ask_quit:2270 propose_art:2276 _art_preview:2306 toast:2338 go_home:2344 session_changed:2369 settings_changed:2380 _store_updated:2387 _update_hints:2391 open_game:2462 _play:2475 _launch:2491 _resume:2496 ask_steam_account:2500 _ask_close:2520 _ask_close_running:2527 open_settings:2532 _settings_closed:2545 _weather_updated:2551 open_weather:2556 open_social:2566 open_booklet:2572 _close_booklet:2579 open_iptv:2584 play_channel:2605 open_friend:2623 open_local_videos:2631 open_perf:2638 _tv_refresh:2647 open_tv:2668 open_tv_app:2672 play_dvd:2684 open_disc_music:2693 play_dvd_protected:2703 _download_vlc:2725 _vlc_downloaded:2743 play_file:2753 _play_video:2757 _video_closed:2763 perf_changed:2767 perf_live:2775 open_album:2784 open_playlist:2789 _show_collection:2794 show_dashboard:2800 _toggle_music:2808 keyPressEvent:2813 _update_ambient:2828 hideEvent:2875 closeEvent:2879
+## booklet.py (138 righe) — Libretto del CD a schermo intero: le scansioni della confezione (Cover Art Archive), una pagina alla volta.
+  def _cache:19
+  def fetch:26
+  class BookletPage:43  __init__:46 open:58 _arrived:71 _show:77 keyPressEvent:86 paintEvent:107
+## brand.py (103 righe) — Marchio di Qube disegnato dal vivo (nessuna immagine pronta): il cubo isometrico e la scritta «qube™»,
+  def player_name:11
+  def suggested_name:23
+  def paint_cube:35
+  def wordmark_font:59
+  def lockup_width:67
+  def paint_lockup:74
+  def text_colors:98
+## cdaudio.py (704 righe) — CD audio su Qube OS: lettura dell'indice (TOC), riproduzione diretta e importazione nella libreria.
+  class TocTrack:39  seconds:46
+  class DiscInfo:51  label:65 track_title:68 to_tracks:71
+  def disc_id:83
+  def toc_from_entries:94
+  class _TocHdr:124  
+  class _TocEntry:128  
+  class _ReadAudio:133  
+  def cd_drives:138
+  class CdReader:147  __init__:150 close:156 __enter__:161 __exit__:164 set_speed:167 toc:177 read_once:194 max_read:205 _q_matches:231 layout:245 read:264 _raw:278 _read_records:286
+  def _cache_file:313
+  def _get:319
+  def _credit:325
+  def apply_release:329
+  def lookup:367
+  def booklet_pages:425
+  def read_disc:453
+  def find_disc:473
+  def wav_header:483
+  def temp_dir:489
+  def clear_temp:493
+  def _safe:504
+  def flac_available:512
+  def mp3_available:529
+  def format_label:545
+  def write_audio:557
+  def write_tags:577
+  def album_folder:627
+  def _cover_jpeg:631
+  def import_disc:653
+## cdvlc.py (253 righe) — CD audio con VLC integrato (libvlc, vedi vlcbackend).
+  class PcmOut:19  __init__:22 write:40 backlog_ms:52 _drain:59 pause:74 resume:77 flush:80 set_volume:86 stop:90
+  class VlcCd:97  __init__:107 _cb_play:140 _on_audio:152 _to_visualizer:156 _on_ctl:164 play_number:173 _poll:191 _on_end:200 pause:211 resume:215 toggle:219 seek:223 stop:228 close:240 position:247 set_volume:251
+## collection.py (858 righe) — Pagina a schermo intero di un album o di una playlist (come la pagina dei giochi in qView).
+  def fmt_time:24
+  def fmt_total:29
+  def cover_pixmap:36
+  def collage_pixmap:54
+  class TrackList:88  __init__:95 set_tracks:108 rh:116 visible_rows:119 _ensure_visible:122 set_row:130 keyPressEvent:138 _row_at:163 mouseMoveEvent:167 leaveEvent:174 mousePressEvent:178 mouseDoubleClickEvent:187 wheelEvent:193 paintEvent:200
+  class PlaylistChooser:284  __init__:287 ask:300 _run:307 _click:315 _step:321 keyPressEvent:336
+  class CollectionPage:354  __init__:357 px:465 minimumSizeHint:469 _fit_cover:472 _button:482 _visible_buttons:503 show_album:508 show_playlist:520 _playlist_tracks:532 _focus_start:535 current_tracks:540 _fill_header:543 _make_background:578 resizeEvent:605 paintEvent:614 _on_track_marked:621 _mark_playing:625 _library_changed:630 _playlists_changed:635 play_all:643 play_shuffle:648 play_from:655 _chooser_rows:660 add_all_to_playlist:670 _track_extra:676 _new_playlist:688 _add_to:698 _remove_from_playlist:711 _move_track:727 rename:740 delete:751 _go_back:765 _focus_now:769 _now_key:774 eventFilter:805 _focus_buttons:835 keyPressEvent:844 focusNextPrevChild:850 wheelEvent:853 prompt_active:857
+## confirm.py (238 righe) — Richiesta di conferma dentro una finestra a schermo intero (qView, overlay), comandabile col controller.
+  class ConfirmPanel:13  __init__:17 _paint_nxe:88 px:94 _button:97 ask:108 _buttons:147 _move:151 _alternative:159 active:172 accept:175 reject:188 _close:201 eventFilter:207 keyPressEvent:221 mousePressEvent:232 paintEvent:236
+## covers.py (766 righe) — Immagini dei giochi: copertine verticali, tessere orizzontali, sfondi e loghi (pagina del gioco).
+  class _Events:37  
+  def events:45
+  def clear_cache:58
+  def release_large:71
+  def generation:79
+  def misses:83
+  def note_miss:89
+  def exists:94
+  def _bytes:113
+  def _remember:124
+  def decode:146
+  def read_fit:157
+  def _banded:176
+  def _arrived:189
+  def _schedule_notify:195
+  def watch:207
+  def pending:212
+  def _notify:216
+  def _file:229
+  def _steam:236
+  def card_source:262
+  def _capsule:268
+  def tile_source:276
+  def tile_aspect:285
+  def tile_is_background:303
+  def background_source:310
+  def feature_source:315
+  def logo_for:323
+  def visible_luminance:345
+  def _load:358
+  def tile_pending:379
+  def initials:387
+  def exe_icon:399
+  def _exe_icon:408
+  def _draw_fit:438
+  def _new_canvas:447
+  def _loading_placeholder:456
+  def _minecraft_placeholder:461
+  def _modern_placeholder:493
+  def render:527
+  def render_tile:554
+  def render_feature:578
+  def _blurred:596
+  def _background_image:605
+  def _upscale:618
+  def _fit_banded:636
+  def render_background:654
+  def _backdrop_image:692
+  def render_backdrop:721
+  def rounded:752
+## declick.py (95 righe) — Riparazione dei "clic" dei CD letti male.
+  def _median9:24
+  def _local_level:31
+  def repair_channel:37
+  def repair_pcm:66
+  def repair_array:82
+## deps.py (148 righe) — Controllo delle dipendenze su Qube OS.
+  class Dep:43  
+  def frozen:52
+  def _vtuple:57
+  def _version:67
+  def _has:75
+  def ensure_core:82
+  def check:104
+  def _external:122
+  def missing:137
+  def summary:141
+  def install:146
+## desktopui.py (240 righe) — Pagine della finestra desktop che prima c'erano solo in qView: Prestazioni e Impostazioni complete.
+  class SectionButton:35  paintEvent:38
+  class DesktopSettings:42  __init__:45 open:90 current_section:99 showEvent:102
+  class DesktopPerf:108  __init__:111 _covers_arrived:167 reload:182 _selected:233 showEvent:238
+## dialogs.py (502 righe) — Finestre di Qube dentro Qube: messaggi d'errore, domande e scelta di file o cartelle.
+  def install:35
+  def host_window:45
+  def _k:73
+  def _badge:80
+  class Dialog:100  __init__:103 ask:130 _choose:148 focusOutEvent:157 _keep_focus:164 keyPressEvent:179
+  def message:195
+  def flush:215
+  def ask:222
+  def _places:243
+  def _drives:257
+  def _patterns:270
+  class FilePicker:276  __init__:280 start:301 _go:315 _load:320 _update_hint:370 _drive_step:394 _toggle_pick:408 _back:426 _run:434 _finish:439 keyPressEvent:453
+  def _pick:471
+  def pick_folder:488
+  def pick_files:493
+  def pick_file:500
+## discmonitor.py (146 righe) — Sorveglia le unità CD/DVD: sa sempre che disco c'è dentro e avvisa quando ne viene inserito uno.
+  class DiscMonitor:20  __init__:24 music_disc:37 video_disc:41 status:44 refresh:51 stop:56 _run:61 _quick_key:71 _scan:83 _remove:140
+## discs.py (318 righe) — Dischi con file: MP3 CD, DVD dati con musica, DVD video.
+  class DvdTitle:26  label:36
+  class DataDisc:41  disc_id:58 title:62 kind_label:70 cover:76 artist:81
+  def disc_key:86
+  def _lsblk:92
+  def mountpoint:104
+  def volume_info:120
+  def _root:133
+  def _disc_size:137
+  def probe:146
+  def _safe_iter:170
+  def _ifo_info:179
+  def dvd_titles:202
+  def _scrambled:232
+  def is_protected:244
+  def title_url:274
+  def _safe:281
+  def import_music:286
+## discserve.py (741 righe) — Lettura dei dischi da parte di Qube, per il suo lettore: un piccolo server HTTP solo locale (127.0.0.1).
+  class Source:20  iter_range:25 close:28
+  class JitterReader:32  __init__:46 bias:65 read:72 _fetch:84 _splice:113 _align:154 _verified:179
+  class WindowReader:213  __init__:222 read:233 _new_jr:247 _collect:254 _push:259 _window:264 _aligned:297 _plain_chunk:327
+  class CdTrackSource:335  __init__:343 iter_range:376 _prefetch_next:539 close:586
+  class FilesSource:595  __init__:599 iter_range:605
+  class _Handler:625  log_message:628 do_HEAD:631 do_GET:634 _serve:637
+  class _Server:690  
+  def _get:699
+  def url:712
+  def cd_track_url:719
+  def files_url:728
+  def stop:732
+## display.py (185 righe) — Schermi su Qube OS: risoluzione e frequenza dello schermo di gamescope.
+  def _connectors:20
+  def _name:32
+  def device_for:36
+  def screen_for:44
+  def describe:54
+  def screens:62
+  def label:75
+  def _conn:79
+  def _edid_modes:84
+  def modes:109
+  def current:128
+  def resolutions:140
+  def rates:149
+  def _read_conf:153
+  def set_mode:164
+  def primary_device:174
+  def make_primary:179
+## firstrun.py (194 righe) — Prima configurazione di Qube: la prima volta che si apre qView (non al primo avvio di Qube), prima del benvenuto.
+  def needed:22
+  def _ease_out:27
+  def _make_prompt:32
+  class QViewSetup:57  __init__:63 start:79 finish:90 _can_skip:94 _tick:97 _k:103 _layout:107 resizeEvent:114 _ask:118 _named:125 _finish:136 focusInEvent:146 keyPressEvent:151 mousePressEvent:154 paintEvent:158
+## flatapps.py (157 righe) — App da Flathub per Qube OS: negozi di giochi, emulatori e app della TV.
+  class FlatApp:22  
+  def bin_path:72
+  def installed:81
+  def busy:86
+  def command:90
+  def install:96
+  def open_app:131
+  def login_on_desktop:140
+  def for_store:155
+## fpsoverlay.py (254 righe) — Contatore FPS sopra il gioco (si attiva dalla barra laterale del tasto Guide o dalle Impostazioni).
+  class _NoOsd:22  available:25 show:28 clear:31 close:34
+  class FpsCounter:43  __init__:44 _tick:70 _check_exclusive:93 _osd_text:108 _read:125 _should_show:146 _screen:155 _place:162 _keep_on_top:177 paintEvent:183 closeEvent:251
+## fx.py (119 righe) — Piccole animazioni dell'interfaccia: dissolvenze tra pagine e "onda" di avvio del gioco.
+  class _Curtain:9  __init__:14 _step:28 paintEvent:32
+  def fade_in:42
+  class LaunchRipple:67  __init__:70 play:85 _step:93 paintEvent:97
+## gamepad.py (314 righe) — Controller in Qube: lo stato arriva dal mapper (SDL, tutti i controller), anche mentre si gioca.
+  def configure_buttons:49
+  def _swapped:54
+  def repeat_rate:65
+  class Gamepad:74  __init__:79 _log_ignored:105 available:123 start:126 stop:130 _set_interval:133 _read:137 _poll:143 _scroll:231 _send:261
+  def _bt_battery:275
+  def battery_status:290
+  def _level:307
+  def battery:311
+## gamepage.py (434 righe) — Pagina del gioco: si apre prima dell'avvio (conferma) con sfondo, informazioni e un grande pulsante Gioca.
+  class GamePage:24  __init__:31 set_nxe:163 _nxe_on:177 px:182 _side_button:185 _placeholder:198 set_running:230 _play_label:242 set_game:245 refresh:257 _populate:262 _fill_info:287 _on_play:328 _launch_done:343 focus_play:352 keyPressEvent:360 resizeEvent:380 _bg_arrived:386 _update_background:391 paintEvent:429
+## gamepopups.py (9 righe) — Avvisi dei giochi chiusi da soli: su Windows Qube premeva «OK» nelle finestre di avviso dei giochi.
+  def dismiss_simple:8
+## homegrid.py (582 righe) — Home personalizzabile in stile Metro: riquadri e widget su una griglia, ognuno con la sua misura.
+  def default_layout:55
+  def layout:64
+  def _cells:80
+  def _fits:84
+  def _first_free:88
+  def _nearest_free:97
+  def place:111
+  def _occupied:137
+  def move:146
+  def resize:172
+  def compact:191
+  def _span_rows:200
+  def new_ref:205
+  def span:209
+  def pack:214
+  def ref_for:231
+  def is_disc:255
+  class Context:261  __init__:264 recent_pool:292
+  def build:303
+  def disc_hosts:353
+  def _insert_band:360
+  def _missing_title:390
+  def _extras:397
+  def _resolve:426
+  def paint_clock:544
+## hubui.py (144 righe) — Scheda Impostazioni di qView come la guida della Xbox 360: a sinistra un elenco verticale di categorie,
+  def builder:36
+  def grid_pos:55
+  def _item_tile:62
+  def first_item:78
+  def _paint_navrow:88
+## i18n.py (360 righe) — Lingua dell'interfaccia.
+  def _catalog_dir:73
+  def language:78
+  def resolve:82
+  def set_language:95
+  def _add_template:149
+  def locale:160
+  def tr:179
+  def _translate:195
+  def trf:267
+  def _args:279
+  def install:285
+  def date_text:358
+## icons.py (951 righe) — Icone vettoriali disegnate con QPainter (nessun file esterno, nitide a qualsiasi DPI).
+  def asset:11
+  def set_pack:26
+  def _render_file:39
+  def _poly:73
+  def _draw:77
+  def _draw_icon:84
+  def _draw_cube:385
+  def pixmap:412
+  def _render:436
+  def icon:450
+  def app_icon:458
+  def configure_pad:483
+  def button_name:504
+  def pad_text:511
+  def glyph:523
+  def keys_text_safe:540
+  def keys_text:552
+  def is_keycap:570
+  def _ps_symbol:575
+  def paint_button:598
+  def _paint_button:609
+  def _paint_system:710
+  def _paint_shoulder:820
+  def _paint_dpad:902
+## inputguard.py (416 righe) — Il controller è di Qube: Steam non deve prenderne gli input fuori dai giochi.
+  def configure:29
+  def apply_gamebar:35
+  def _config_path:41
+  def _steam_node:47
+  def _guide_keys:60
+  def _desired:64
+  def _localconfigs:75
+  def _child:82
+  def _apps_node:89
+  def _input_changes:104
+  def _add_apps_block:128
+  def _remember_failure:141
+  def _skipped:152
+  def _input_needs_patch:164
+  def _vdf_blocks:180
+  def _remove_pair:228
+  def _insert_lines_before:252
+  def _insert_before_close:260
+  def _indent_before:268
+  def patch_steam_input:277
+  def steam_needs_patch:353
+  def patch_steam_config:365
+  def apply_steam:394
+## installer.py (474 righe) — L'installer di Qube OS: la prima metà della configurazione, dalla ISO live, tutta col controller.
+  class InstallerWizard:29  __init__:32 _probe:51 _probed:56 _flow:65 _go:78 _say:83 has_pad_now:88 _back:91 _s_bt:98 _bt_job:118 _bt_done:129 _s_terms:144 _s_privacy:148 _text_screen:152 _paint_kind_text:169 _key_kind_text:201 _s_network:211 _wifi_scan:235 _wifi_found:240 _wifi_connect:245 _wifi_connected:255 _s_hardware:266 _wait_screen:280 _s_disk:287 _s_mode:313 _s_name:326 _name_set:339 _s_password:346 _pw_set:358 _ask_text:362 _s_summary:375 _qube_choices:399 _s_installing:406 _install_tick:416 _paint_kind_progress:428 _s_finished:447 _s_failed:459 _finish:473
+## intro.py (291 righe) — Schermata di benvenuto di qView (al posto del vecchio video di avvio).
+  def _ease_out:35
+  def _ease_in_out:40
+  def _span:45
+  def greeting:50
+  class WelcomeIntro:64  __init__:71 elapsed:88 start:91 _tick:101 _reveal:112 finish:117 _cleanup:126 _can_skip:135 keyPressEvent:139 mousePressEvent:142 paintEvent:146 _paint_glow:165 _paint_welcome:182 _paint_spinner:243
+  class StoreIntro:271  __init__:275 start:279 _reveal:289
+## iptv.py (160 righe) — IPTV: canali da una lista M3U (indirizzo o file), guardati dentro qView col VLC di Qube.
+  class Channel:23  
+  def parse_m3u:30
+  def _data:53
+  def cache_file:58
+  def load:62
+  def logo_path:98
+  def fetch_logo:105
+  def groups:125
+  def write_kodi_settings:133
+## iptvui.py (167 righe) — Pagina IPTV di qView: i canali della lista M3U come tessere col logo. A guarda (VLC dentro qView, su/giù
+  def paint_channel:18
+  class IptvPage:47  __init__:51 refresh:79 _loaded:90 visible_channels:102 _rebuild:108 showEvent:130 _activated:135 eventFilter:140 paintEvent:161
+## kbdinput.py (91 righe) — Tastiera al posto del controller, per tutto qView (anche la guida e il menu laterale).
+  def _typing:33
+  class KeyboardInput:44  __init__:48 _in_qview:54 eventFilter:59
+## launcher.py (143 righe) — Avvio di giochi e script su Qube OS.
+  def is_admin:22
+  def game_env:27
+  def run_script:44
+  def proton_command:58
+  def steam_account_for:66
+  def launch:91
+## launchscreen.py (304 righe) — Schermata di avvio di un gioco in qView.
+  def _ease:23
+  class LaunchScreen:28  __init__:31 px:59 start:63 set_status:90 finish:94 _done:115 _fade_done:133 _check:140 _bg_arrived:161 _compose:166 resizeEvent:194 _set_t:199 _set_sweep:203 _logo_rect:208 _bar_rect:220 _status_rect:225 paintEvent:229 keyPressEvent:296 mousePressEvent:303
+## library.py (94 righe) — Archivio dei giochi (JSON in ~/.local/share/qube).
+  def data_dir:13
+  class Game:26  
+  def load:49
+  def snapshot:67
+  def next_seq:74
+  def write:80
+  def save:93
+## linuxsys.py (216 righe) — Funzioni di sistema di Qube OS (Linux): processi, cartelle, Flatpak, alimentazione, sessione.
+  def xdg:19
+  def data_home:23
+  def config_home:27
+  def user_dir:31
+  def processes:46
+  def process_path:60
+  def game_path:67
+  def process_cmdline:81
+  def process_cwd:89
+  def children:96
+  def alive:116
+  def terminate:124
+  def suspend:131
+  def memory_mb:140
+  def run:153
+  def have:162
+  def flatpak_installed:168
+  def flatpak_data:175
+  def flatpak_install_argv:180
+  def power:186
+  def desktop_mode:192
+  def in_gamescope:198
+  def inhibit_sleep:205
+## log.py (35 righe) — Registro di Qube: ~/.local/share/qube/qube.log (max ~1 MB, più una copia precedente).
+  def setup:11
+  def info:23
+  def warning:28
+  def error:33
+## looper.py (236 righe) — Lettore di musica con punti di loop precisi al campione.
+  class _LoopDevice:17  __init__:23 frame:45 _main:48 readData:68 writeData:96 bytesAvailable:99 isSequential:102
+  def read_wav:106
+  class LoopPlayer:112  __init__:117 isPlaying:130 setVolume:133 play:138 frame:175 _report:178 _state:182 _fade_in_step:189 stop:199 _fade_step:213 _kill:223
+## main.py (2437 righe) — Qube – launcher di giochi.
+  def _startup_failed:8
+  def _early_hook:35
+  class Controller:75  __init__:82 _configure_weather:172 _apply_input_guard:181 _apply_theme:199 music:226 sync_audio_debug:237 toggle_audio_debug:247 cube_toast:250 note:257 _track_started:267 _disc_takeover:278 reload_videos:307 _disc_inserted:312 music_folder:344 set_music_folder:348 _save_settings:352 _retry_save:373 start:378 show_main:391 apply_settings:398 _art_found:475 propose_art:478 finish_setup:485 update_settings:499 quit_app:504 check_new_systems:513 sync_boot_menu:534 any_game_running:542 desktop_mode:545 power:564 factory_reset:576 shutdown:587 configure_mapper:626 open_big_picture:644 _battery_check:672 check_new_pads:691 qview_screen:719 _watch_qview_screen:731 _qview_screen_changed:745 _rescreen:752 move_qview:774 begin_mode_change:806 keep_mode:815 revert_mode:821 _refresh_settings_view:838 _keys_enabled:847 summon:853 _log_front:887 _cursor_tick:901 _game_popups:917 _input_mode:928 start_button:938 _game_in_front:958 _identify_game:1007 _session_changed:1038 _game_primary:1044 restore_primary:1061 _session_ended:1073 game_running:1083 other_game_running:1087 launch:1092 account_choices:1111 switch_steam_account:1128 add_steam_account:1142 _start_account_watch:1155 _ask_account:1174 resume_game:1199 _refit_game:1210 close_game:1225 open_menu:1232 open_overlay:1256 _real_screen:1320 _pin_to_screen:1327 _game_screen:1336 overlay_home:1348 overlay_tv_close:1361 overlay_tv_focus:1375 overlay_settings:1382 overlay_section:1396 overlay_minecraft:1409 overlay_music:1419 overlay_friends:1430 overlay_launch:1446 close_overlay:1450 overlay_main_menu:1460 overlay_close_game:1475 overlay_switch_game:1479 _big_closed:1484 sync_minecraft:1491 _watch_minecraft:1508 preload_music:1523 check_deps:1533 _deps_checked:1545 _progress:1565 _launched:1571 _start_recorder:1599 _perf_saved:1613 set_fps_overlay:1620 _sync_fps:1623 _perf_live:1643 _error:1647
+  class MainWindow:1652  __init__:1655 _build_modern:1691 _build_sidebar:1718 _build_modern_content:1809 notify:1844 _admin_tip:1850 _make_search:1854 _build_grid_stack:1865 _shortcuts:1887 _store_changed:1904 _store_updated:1907 reload:1912 _apply_filter:1923 set_section:1932 _refresh_view:1940 _selected:1968 _update_detail:1971 session_changed:1976 launch_now:1982 ask_steam_account:2001 force_close:2020 add_game:2032 edit_game:2039 remove_game:2046 open_folder:2059 open_settings:2065 show_tool:2068 toast:2091 page_state:2095 restore_page_state:2102 scan_steam:2111 _scan_finished:2119 _context_menu:2123 _dropped_files:2142 dragEnterEvent:2149 dropEvent:2153
+  def setup_gpu:2162
+  def install_crash_log:2176
+  def install_hang_watch:2205
+  def arm_exit_watch:2232
+  def restart_command:2254
+  def _wait_previous:2259
+  def hard_exit:2277
+  def _wipe_data_dir:2318
+  def main:2354
+  def _main:2373
+## mapper.py (518 righe) — Mapping del controller per Qube OS.
+  def from_sdl_mapping:54
+  def describe:90
+  def guid_vidpid:102
+  def read_source:115
+  def _dz:137
+  def compute:143
+  def snapshot:155
+  def detect_input:166
+  def to_sdl_value:196
+  def sdl_mapping:216
+  def sdl_env:226
+  def missing_packages:234
+  class Device:242  __init__:243
+  def cleanup_hidden:253
+  class Mapper:259  __init__:266 configure:286 start:295 stop:302 running:309 active:313 nav_state:317 device_list:320 profile:327 set_mapping:331 set_profile_enabled:337 reset_profile:343 install_packages:350 restart:353 capture:362 cancel_capture:367 _run:372 _read_power:425 _default_map:438 _scan:452 _tick:481 _capture_step:498
+## mediainfo.py (272 righe) — Informazioni e copertine da internet per i dischi inseriti.
+  def _get:30
+  def _json:37
+  def _cache_dir:41
+  def _cache:48
+  def _save_image:52
+  def _big_artwork:57
+  def cddb_id:64
+  def gnudb_lookup:76
+  def album_cover:113
+  def _norm:129
+  def _similar:134
+  def enrich_cd:142
+  def clean_label:176
+  def movie_lookup:186
+  def enrich_dvd:236
+  def _apply_dvd:266
+## minecraft.py (779 righe) — Minecraft in Qube.
+  def configure:41
+  def _env:48
+  def prism_command:55
+  def prism_exe:64
+  def data_dir:70
+  def instances_dir:80
+  def _ini_unquote:94
+  def _ini_quote:100
+  def _read_cfg:106
+  def _write_cfg:119
+  class Instance:125  game_dir:136 mods_dir:143 label:147
+  def read_instance:154
+  def list_instances:175
+  def find_instance:188
+  def _unique_id:193
+  def create_instance:202
+  def mc_versions:239
+  def latest_loader:249
+  def _index:273
+  def _save_index:280
+  def _jar_meta:285
+  def mods:315
+  def mod_count:339
+  def set_mod_enabled:358
+  def delete_disabled:367
+  def add_mod:378
+  def _safe_target:417
+  def install_mrpack:424
+  def install_pack:505
+  def prism_import:520
+  class External:531  
+  def modrinth_profiles:541
+  def _modrinth_db:575
+  def curseforge_instances:590
+  def import_external:622
+  def external_profiles:657
+  def imported_sources:661
+  def clients:676
+  def instance_games:699
+  def library_games:707
+  def icon_path:717
+  def describe:733
+  def _run:745
+  def launch:751
+  def session_hints:771
+## mixer.py (156 righe) — Mixer dei suoni dell'interfaccia: un solo flusso audio (QAudioSink) sempre aperto, in cui i suoni vengono
+  def load:23
+  class _Voice:42  __init__:45
+  class _MixDevice:49  __init__:50 readData:54 writeData:80 bytesAvailable:83 isSequential:86
+  class Mixer:90  __init__:91 _ensure:98 play:121 stop_all:130 active:134 close:137
+  def get:152
+## modproviders.py (304 righe) — Fornitori di mod e modpack per Minecraft: Modrinth e CurseForge.
+  def configure:34
+  def cf_enabled:39
+  def _request:45
+  def get_json:59
+  def download:63
+  class Hit:91  providers_label:103
+  class ModFile:109  
+  def norm_slug:122
+  def loaders_for:126
+  def mr_search:138
+  def mr_project:152
+  def mr_best_version:156
+  def cf_search:185
+  def cf_best_file:202
+  def _ts:228
+  def cf_mod:236
+  def search:242
+  def resolve:274
+  def resolve_dep:289
+## music.py (391 righe) — Lettore musicale di qView (QtMultimedia): libreria per album, coda di riproduzione, CD audio.
+  def default_folder:23
+  def scan:27
+  class MusicPlayer:32  __init__:45 _position:83 attach_visualizer:92 recommendation:113 tracks:120 load_folder:124 ensure_loaded:148 rescan:152 _scan_done:156 current:174 current_path:177 native_on:183 playing:187 cd_active:193 play_queue:198 play_album:204 play_index:207 _play_cd:223 _play_cd_vlc:236 release_cd:257 toggle:269 next:284 previous:291 seek:301 stop:307 duration:313 volume:319 volume:323 _meta:330 title:336 artist:342 album:353 cover:359 status:373 _status:380 _error:384
+## musiclib.py (637 righe) — Libreria musicale: tag e copertine dei file audio (mutagen), raggruppati per album.
+  def index_file:30
+  def covers_dir:34
+  class Track:41  album_key:56 display_artist:63
+  class Album:68  duration:77 added:81
+  def _first:87
+  def _num:93
+  def guess_from_path:98
+  def _picture_bytes:121
+  def read_tags:157
+  def folder_cover:192
+  def _save_cover:205
+  def list_audio:217
+  def _load_index:234
+  def _save_index:244
+  def preload:259
+  def take_preloaded:274
+  def scan:283
+  def group:336
+  def placeholder:362
+  def _read_cover:400
+  def cover_image:416
+  def stats_file:442
+  class Stats:446  __init__:449 record:457 plays:468 last:471
+  class Recommendation:476  
+  def recommend:484
+  def playlists_file:554
+  class Playlists:558  __init__:561 save:568 get:575 create:578 add:587 remove_at:597 move:603 rename:615 delete:621 resolve:625
+  def to_dict:634
+## musicui.py (1869 righe) — Scheda Musica di qView: album in riquadri con il mix consigliato, playlist, elenco dei brani, CD audio,
+  def _initial:40
+  def _n_artists:50
+  def album_group:54
+  def group_flow:69
+  def _fold:82
+  def sort_albums:88
+  def album_matches:101
+  def fmt_time:107
+  def rounded_cover:112
+  class _Adjust:132  __init__:137 fraction:146 set_fraction:147 step:148 keyPressEvent:150 focusInEvent:166 focusOutEvent:170 _track_rect:175 _set_from_x:178 mousePressEvent:183 mouseMoveEvent:187 mouseReleaseEvent:191 wheelEvent:194 _paint_track:200
+  class ProgressBar:221  __init__:224 set_position:230 fraction:236 set_fraction:239 step:244 _track_rect:249 paintEvent:252
+  class VolumeBar:268  __init__:271 fraction:277 set_fraction:280 step:283 _track_rect:287 paintEvent:290
+  class EqBars:313  __init__:317 set_playing:326 _tick:331 hideEvent:340 paintEvent:345
+  class NowPlaying:359  __init__:360 _round:419 buttons:434 _toggle:437 _state:441 _caption:448 _on_track:460 refresh:464
+  class SpeedSwitch:501  __init__:507 _moved:521 set_value:525 step:542 mousePressEvent:550 paintEvent:556
+  class CdAction:590  __init__:594 set_text:601 mousePressEvent:605 paintEvent:608
+  class PlayingDelegate:644  __init__:647 paint:651
+  class CdView:666  __init__:674 _sync:752 data_disc:772 _left_items:775 minimumSizeHint:785 resizeEvent:789 _fit_cover:793 _render_left:805 _paint_selection:849 _select:863 _open_booklet:872 focusInEvent:882 focusOutEvent:886 _safe_paint:890 _speed_changed:896 _rows:904 _playing_ref:939 _on_player_track:948 _import_rows:952 _render:995 _play:1002 _import_root:1009 _import_clicked:1014 _close_import:1032 _ask:1038 _pick_root:1054 _pick_cover:1063 _remove_cover:1073 _start_import:1078 _on_progress:1108 _on_done:1114 _activate:1127 _adjust:1134 wheelEvent:1142 keyPressEvent:1145
+  class MusicPanel:1205  __init__:1211 _view_count:1334 view_key:1338 _sync_disc_tab:1341 set_view_key:1360 px:1366 set_view:1370 _focus_view:1382 current_board:1401 activate:1407 _scan_progress:1419 _library_changed:1423 _setting:1436 _update_status:1439 _visible_albums:1455 _album_builder:1464 _rebuild_board:1509 _jump_menu:1512 _artist_builder:1529 _rebuild_artists:1562 _jump_artists:1566 _artist_activated:1575 show_artist:1581 ask_search:1592 set_query:1596 clear_filters:1610 apply_view_prefs:1624 view_option_rows:1639 _fill_songs:1661 _tile_activated:1674 _padded:1686 _playlist_builder:1693 _rebuild_playlists:1719 _playlist_activated:1723 _new_playlist:1729 _on_track_marked:1741 _mark_playing:1744 _play_song:1767 _choose_folder:1771 eventFilter:1780 _view_widget:1800 _to:1804 _zone_nav:1809 keyPressEvent:1859
+## net.py (37 righe) — Richieste HTTPS di Qube (meteo, MusicBrainz, download di PresentMon).
+  def context:14
+  def _cert_error:25
+  def urlopen:30
+## network.py (233 righe) — Wi-Fi e Bluetooth per Impostazioni › Wi-Fi e Bluetooth.
+  def _run:16
+  def _fields:27
+  def _err:45
+  def wifi_status:53
+  def wifi_profiles:75
+  def wifi_networks:80
+  def wifi_connect:99
+  def wifi_wait_connected:114
+  def wifi_disconnect:124
+  def wifi_forget:132
+  def _bt:139
+  def _bt_devices:143
+  def _bt_info:153
+  def bt_status:163
+  def bt_set_radio:177
+  def bt_scan:184
+  def bt_pair:192
+  def bt_unpair:202
+  def _bt_error:207
+  def open_system_settings:223
+## notify.py (409 righe) — Notifiche: le notifiche a cubo (CubeToast, quelle che non chiedono niente) e la vecchia scheda in alto a destra.
+  def muted:23
+  class TrackToast:30  __init__:31 show_track:50 show_message:54 _slide_out:91 _after_anim:102 paintEvent:106
+  def _clamp:151
+  def _seg:155
+  def _ease_out:159
+  def _ease_back:163
+  def _mix:168
+  def _on_top:173
+  def _diagnose:185
+  def guess_icon:215
+  class CubeToast:223  __init__:232 show_track:248 show_message:251 show_note:254 _open:265 _tick:321 paintEvent:331
+## nxedialog.py (93 righe) — Finestre di dialogo come quelle della Xbox 360 (NXE): titolo con l'icona e ora sopra, su fondo scuro;
+  def font:21
+  def button_qss:28
+  def concave:32
+  def _key:48
+  def paint:57
+## nxegame.py (570 righe) — Pagina del gioco nello stile della dashboard NXE (Xbox 360, 2008), disegno originale di Qube.
+  class NxeGameView:29  __init__:30 px:62 _item:65 _play:73 _load_shots:78 _shots_arrived:93 _next_shot:97 _fade_step:105 _shot:111 _paint_background:130 hideEvent:152 showEvent:160 _logo:172 _lend:175 _start_intro:181 _intro_tick:194 _intro_time:199 sync:202 focus_first:216 _items:219 keyPressEvent:222 _rects:240 resizeEvent:251 paintEvent:260 _paint_about:371 _shadow:513 _text:523
+  def _fit_lines:533
+  def _seg:555
+  def _ease_out:559
+  def _ease_io:563
+  def _mix:567
+## nxeview.py (618 righe) — Vista NXE (stile "Canali"): niente griglia di riquadri. I canali stanno uno sopra l'altro come
+  def channels:29
+  def enabled:34
+  def _smooth:41
+  class NXELogo:47  __init__:55 px:67 place:70 showEvent:78 hideEvent:82 loading:85 _music:90 _note:96 center:134 cube_size:138 paintEvent:141
+  class NXEView:203  __init__:204 _art_tick:227 _art_arrived:236 _kick:245 _motion_step:250 px:266 _build:270 _library_channel:309 channel_tiles:326 reload:331 current:337 announce:343 keyPressEvent:348 go_channel:386 _move_card:397 wheelEvent:403 _card_size:409 _pixmap:418 _margin:447 paintEvent:451 _ink:512 _title_font:516 _paint_neighbor:521 _tile_w:540 _paint_channel:558
+## oobe.py (2771 righe) — Configurazione iniziale di Qube (out of box experience): al primo avvio, prima del benvenuto.
+  def _ease_out:38
+  def _ease_back:43
+  def pad_kind:49
+  class _Cubelet:60  __init__:63
+  class FirstBoot:73  __init__:78 start:101 _auto_map:117 settle_map:135 has_pad:162 finish:165 _can_skip:169 _ms:172 resizeEvent:175 keyPressEvent:181 mousePressEvent:188 focusInEvent:193 _press:198 _open_steps:207 complete:220 _apply:230 paintEvent:238
+  class Opt:357  __init__:360
+  class Screen:364  __init__:367
+  def _version_titles:393
+  def exe_candidates:407
+  def file_title:429
+  def identify_exe:439
+  class Wizard:455  __init__:461 _flow:503 _go:529 _next:553 _back:564 _kick:574 _tick:579 keyPressEvent:593 mousePressEvent:642 focusInEvent:646 resizeEvent:651 _set:657 _later:660 _yesno:671 _s_pad:682 _s_swap_ab:700 _s_swap_xy:704 _s_swap_ui:707 _s_pad_ready:715 _s_pad_done:725 _open_advanced:733 _close_advanced:747 _s_test:756 _test_controls:762 _test_key:771 _test_poll:777 _s_motion:817 _s_gpu:822 _s_bg_mode:826 _display_flow:833 _dev:845 _s_display:849 _move_to_screen:861 _s_resolution:878 _s_refresh:894 _mode_change:906 _mode_tick:931 _mode_sub:943 _s_mode_ok:949 _s_output:970 _s_ui_volume:983 _s_ambient:990 _s_music_volume:997 _name:1012 _s_name:1016 _ask_name:1029 _s_picture:1043 _s_language:1050 _s_library:1067 _start_import:1088 _imported_games:1095 _art_arrived:1103 _s_standalone:1113 _add_exe:1132 _add_one:1146 _identified:1167 _refresh_screen:1189 _art_result:1198 _art_refresh:1204 _art_busy:1212 _art_left:1215 _s_art_search:1222 _s_art_review:1229 _check_games:1253 _s_games_check:1258 _game_image:1272 _s_games_fix:1279 _ask_game_name:1295 _fix_found:1323 _s_games_pick:1333 _fix_apply:1357 _paint_gamecheck:1381 _thumb:1416 _paint_artscan:1430 _paint_review:1489 _s_theme:1523 _s_dashboard:1553 _dash_preview:1569 _nxe_preview:1585 _look_changes:1629 _look_preview:1642 _look_apply:1651 _shop_preview:1664 _s_accent:1699 _s_done:1716 _s_finishing:1727 _stages_start:1731 _stage_tick:1744 _paint_stages:1780 _preview:1848 _finish:1866 _px:1888 paintEvent:1891 _paint_cards:1997 _anim:2087 _paint_slider:2382 _paint_scan:2406 _paint_test:2430 _paint_hints:2694
+  class PadSetup:2720  __init__:2725 has_pad:2740 start:2743 focusInEvent:2753 resizeEvent:2757 complete:2761
+## osinstall.py (189 righe) — Installer di Qube OS (lato interfaccia): dischi, rete, hardware e avvio dell'installazione.
+  def is_live:29
+  def _run:33
+  def _live_disk:41
+  def _free_end:50
+  def disks:61
+  def other_systems:87
+  def online:97
+  def legal_text:102
+  def login_from:114
+  def password_hash:125
+  def make_plan:130
+  class Install:140  __init__:143 start:152 _work:156
+  def reboot:188
+## overlay.py (1644 righe) — Menu laterale (tasto Guide / Start): un pannello di vetro che galleggia sopra il gioco, qView o un'app.
+  def _frost:25
+  def _grain:51
+  class HintStrip:67  __init__:71 _fonts:78 _layout:81 resizeEvent:115 paintEvent:122
+  class BladeBar:144  __init__:147 set_index:154 paintEvent:158
+  class _Pal:207  __getattr__:212
+  def _fpx:220
+  def _safe_disconnect:237
+  def user_name:244
+  class VolumeRow:261  __init__:265 value:275 refresh:283 step:287 _apply:295 _bar:303 mousePressEvent:307 mouseMoveEvent:311 _drag:315 wheelEvent:320 keyPressEvent:323 paintEvent:335
+  class NXERow:372  __init__:379 setText:383 text:387 paintEvent:390
+  class GuideOverlay:421  __init__:422 eventFilter:846 px:853 _page:858 _new_page:871 _switch_tab:883 _section:915 _capture_glass:925 _button:942 _play_pause:1004 _music_changed:1019 _fps_text:1037 _fix_fso:1043 _play_random:1051 _fps_right:1056 _toggle_fps:1065 _tick:1072 _update_state:1078 _paint_thumbs:1093 _ask_close:1111 _ask_switch:1115 _panel_rect:1121 _float_in:1134 follow_screen:1156 _slide_done:1164 dismiss:1168 _really_close:1185 _show_preview:1189 _follow_focus:1204 showEvent:1213 _stay_on_top:1228 closeEvent:1253 resizeEvent:1267 keyPressEvent:1274 _focusables:1311 _move_focus:1317 _paint_blades:1354 _concave:1502 _paint_cable:1521 _profile_pixmap:1538 _paint_blade:1565 mousePressEvent:1598 paintEvent:1604
+## packs.py (283 righe) — Pacchetti strutturati di suoni, musiche e icone (formato 1).
+  def root_dir:47
+  def builtin_dir:52
+  def user_dirs:59
+  class Loop:68  to_json:76
+  class Pack:86  key:91 name:95 sound:98 sound_variants:101 music:106 volume:109 music_enabled:113 icon:117 has_icons:124 has_sounds:128
+  def variants:132
+  def clamp_volume:154
+  def load:161
+  def discover:170
+  def by_key:185
+  def builtin:196
+  def wav_info:201
+  def loop_file:206
+  def read_loop:210
+  def read_tempo:235
+  def write_loop:246
+  def write_readme:281
+## perf.py (464 righe) — Prestazioni dei giochi: registrazione durante il gioco, analisi del collo di bottiglia e archivio per gioco.
+  def perf_dir:31
+  def _mean:37
+  def classify:44
+  def percentile_ms:72
+  def analyze:85
+  class Recorder:187  __init__:192 _on_frame:213 _ensure_presentmon:217 _run:238 _frame_stats:271 stop:286 partial:302 summary:306
+  def timeline:355
+  def _file:376
+  def _read:384
+  def _stamp:392
+  def load:400
+  def save_session:412
+  def game_summary:424
+  def _summary:435
+  def all_games:463
+## perfcounters.py (217 righe) — Letture dei componenti su Qube OS (Linux), per la scheda Prestazioni.
+  def engine_label:20
+  def _read:24
+  def _drm_cards:31
+  def gpu_adapters:35
+  class Nvml:55  __init__:58 sample:69
+  def _cpu_times:96
+  def _hwmon:108
+  class SystemSampler:116  __init__:119 close:128 _proc_cpu:131 _proc_ram:146 _gpu:150 sample:179
+## perfui.py (663 righe) — Scheda Prestazioni di qView: FPS medi per gioco, utilizzo dei componenti e collo di bottiglia.
+  def color:22
+  def fmt_dur:26
+  def fmt_gb:33
+  def _num:37
+  def _chip:45
+  def paint_perfgame:58
+  def _bar:100
+  def _sparkline:110
+  def paint_perflive:125
+  def build_tiles:196
+  class PerfPage:233  __init__:237 _bg_arrived:251 px:256 show_game:259 _live_rec:266 reload:272 _live_tick:297 _make_bg:304 resizeEvent:325 keyPressEvent:331 wheelEvent:346 mousePressEvent:352 paintEvent:364 _card:414 _card_fps:425 _card_verdict:453 _card_chart:504 _card_components:579 _card_sessions:631
+## presentmon.py (100 righe) — Tempi dei fotogrammi dei giochi con MangoHud (al posto di PresentMon, che è solo per Windows).
+  def tools_dir:20
+  def find_exe:27
+  def download:32
+  def config_env:37
+  class PresentMonRun:47  __init__:50 running:58 _newest:61 _read:65 stop:99
+## procs.py (73 righe) — Programmi avviati da Qube.
+  def set_env:21
+  def child_env:29
+  def _exe_name:37
+  def is_helper:44
+  def _die_with_parent:48
+  def install:55
+## qsettings.py (3734 righe) — Impostazioni dentro qView, comandabili col controller.
+  def describe_code:48
+  def _val:56
+  class Row:61  selectable:83
+  class Page:88  
+  class RowList:99  __init__:102 px:127 enter:131 _set_enter:143 _row_enter:147 set_rows:154 row:165 _next:168 move:176 jump:184 page_rows:206 move_page:210 move_end:213 _set_hl:221 _height:226 _desc_font:238 _layout:241 _total:259 _ensure_visible:263 _set_scroll:296 resizeEvent:300 _value_w:304 _bar_w:307 _value_rect:310 _row_at:314 _row_w:321 _thumb:326 _on_bar:336 _drag_to:339 mouseMoveEvent:352 leaveEvent:367 mouseReleaseEvent:373 mousePressEvent:379 wheelEvent:407 paintEvent:433 _paint_row:485
+  def _desc_lines:639
+  def _pad_chip:661
+  class PadHints:669  __init__:672 sizeHint:680 paintEvent:687
+  class Keyboard:707  __init__:713 _keys:722 _rect:735 move:739 press:752 toggle_shift:758 lock_caps:766 mousePressEvent:770 paintEvent:778
+  class Prompt:797  __init__:802 label:846 open:854 _set_t:866 close_prompt:882 active:891 paintEvent:894
+  class DropList:899  __init__:904 px:918 _set_t:921 open:925 active:943 close_list:946 _item_h:956 _card:959 _move:970 _pick:984 keyPressEvent:991 wheelEvent:1007 _item_at:1010 mouseMoveEvent:1017 mousePressEvent:1023 paintEvent:1031
+  def i18n_tr:1086
+  class Spinner:1094  __init__:1097 _step:1103 showEvent:1107 hideEvent:1110 paintEvent:1113
+  class TextPrompt:1127  __init__:1132 ask:1175 _key:1192 _lt_held:1209 on_start:1217 _accept:1221 _set_busy:1234 end_busy:1253 keyPressEvent:1259
+  class CapturePrompt:1311  __init__:1315 start:1336 _instruction:1348 _next:1356 _update_hint:1368 _captured:1372 _finish:1385 keyPressEvent:1400
+  class SettingsView:1409  __init__:1415 px:1474 open_section:1478 _show:1486 push:1493 back:1498 pop:1511 refresh:1518 _render:1522 _update_side:1537 _external_change:1546 _prompt_active:1550 section:1554 keyPressEvent:1558 focusNextPrevChild:1582 wheelEvent:1585 _clicked:1588 _adjust:1601 _activate:1630 _open_drop:1645 _drop_pick:1656 _setting:1667 _toggle:1675 _ask:1679 _file:1682 _scan_art:1690 _page_games:1702 _add_game:1744 _scan_steam:1766 _identify_bg:1771 _fix_game:1795 _page_fix_results:1817 _fix_apply:1836 _update_game:1862 _page_game:1872 _account_row:1955 _accounts_value:1978 _page_steam_accounts:1986 _switch_account:2029 _add_account:2035 _pick_exe:2041 _pick_script:2048 _pick_image:2053 _ask_remove:2058 _ask_close_game:2067 _resume:2071 _page_appearance:2076 _nxe_rows:2163 _picture_row:2189 _pick_profile_picture:2197 _dir_sound_packs:2204 _open_store:2209 _custom_accent:2215 _page_launch:2237 _page_controller:2262 _hook_mapper:2279 _page_mapping:2285 _set_mapping:2328 _page_device:2333 _page_audio:2364 _set_cd_mode:2430 _audio_output_rows:2439 _library_desc:2461 _rescan_music:2467 _music_volume:2473 _set_music_volume:2477 _pick_music_folder:2484 _page_weather:2496 _page_profile:2538 _display_device:2566 _net_job:2571 _net_reload:2595 _page_network:2611 _wifi_connect:2676 _wifi_disconnect:2702 _bt_radio:2716 _bt_scan:2732 _bt_pair:2742 _bt_unpair:2758 _page_display:2775 _set_mode:2807 ask_mode:2832 _mc_state:2846 _mc_load:2851 _page_minecraft:2872 _mc_names:2955 _page_mc_packs:2964 _page_mc_external:2982 _pick_prism:3008 _steam_api_key:3015 _sgdb_key:3025 _mc_cf_key:3035 _mc_bg:3044 _mc_import_external:3057 _mc_add_client:3070 _mc_import_file:3078 _mc_installed:3093 _mc_play:3102 _page_mc_instance:3112 _mc_search_prompt:3150 _page_mc_results:3154 _mc_get:3205 _page_mc_new:3230 _page_tv:3291 _iptv_source:3356 _set_iptv:3373 _install_native:3385 _native_installed:3399 _retroarch_import:3414 _show_app:3427 _remove_app:3433 _add_app:3437 _pick_video_folder:3454 _page_performance:3467 _page_system:3497 _os_rows:3518 _os_task:3556 _page_os_drivers:3573 _os_hw_found:3603 _ask_factory_reset:3607 _page_about:3612 _deps_value:3640 _page_components:3648 _recheck_deps:3680 _deps_rechecked:3687 _install_deps:3694 _to_desktop:3708 _ask_quit:3712 paintEvent:3721 resizeEvent:3726 sizeHint:3733
+## qstore.py (497 righe) — Store di qView: temi completi, caratteri, sfondi e pacchetti di suoni.
+  class Item:35  
+  def _theme:48
+  def _local_name:94
+  def fonts_dir:98
+  def _font_items:103
+  def font_installed:114
+  def register_installed:121
+  def preview_dir:128
+  def _fetch:133
+  def download_font:151
+  def preview_family:165
+  def _remote_catalog:195
+  def _bg_items:210
+  def sounds_dir:236
+  def _sound_items:241
+  def _env:251
+  def _tone:255
+  def _synth:264
+  def _synth_nxe:313
+  def ensure_sound_pack:374
+  def _icon_items:403
+  def _flat_items:427
+  def _app_items:433
+  def _game_items:440
+  def app_installed:445
+  def items:453
+  def store_items:459
+  def installed:471
+  def installed_items:481
+  def in_use:485
+  def changes:493
+## qubeos.py (246 righe) — Il sistema operativo sotto Qube (Qube OS): hardware e driver, aggiornamenti, menu d'avvio.
+  class Gpu:42  
+  class Hardware:50  
+  def _run:61
+  def _lspci:69
+  def _nv_family:86
+  def detect:95
+  def recommended:134
+  def describe:146
+  def status:168
+  def current_variant:188
+  def helper:194
+  def switch:201
+  def update:209
+  def rollback:214
+  def boot_info:223
+  def set_boot:231
+  def boot_theme:238
+  def ack_new_systems:245
+## safefile.py (90 righe) — Scrittura sicura dei file di Qube (impostazioni, libreria, indici della musica…).
+  def _lock_for:20
+  def _busy:29
+  def write_text:34
+  def _drop:73
+  def cleanup:80
+## screenfit.py (25 righe) — Finestre di Qube a schermo intero sullo schermo giusto.
+  def fits:9
+  def show_fullscreen_on:13
+  def keep_fitted:24
+## screens.py (112 righe) — Screenshot dei giochi per la pagina del gioco NXE.
+  def _store_dir:23
+  def local:28
+  def store:41
+  def all_for:46
+  def _online_allowed:50
+  def request:58
+  def urls:84
+  def fetch:93
+## session.py (174 righe) — Sessione di gioco: tiene traccia dei processi del gioco avviato da Qube.
+  def _signal:23
+  def terminate:31
+  def command_line:35
+  def game_processes:43
+  class GameSession:63  __init__:67 running:90 active:94 refresh:98 _end:112 suspend:126 resume:146 focus:158 kill:164 is_foreground:172
+## settings.py (212 righe) — Impostazioni dell'utente (JSON in ~/.local/share/qube/settings.json).
+  class Settings:11  
+  def load:115
+  def _apply_installer:130
+  def _load:153
+  def block_saves:183
+  def delete_files:189
+  def save:199
+## skin.py (1013 righe) — Il carattere di ogni stile (Impostazioni › Aspetto): come si disegnano tessere, selezione, righe delle
+  def configure:25
+  def kind:33
+  def case:37
+  def nxe:42
+  def light:47
+  def _a:51
+  def tracked:57
+  def tile_under:65
+  def _shadow_pixmap:80
+  def drop_shadow:106
+  def shadow_extent:123
+  def soft_shadow:129
+  def icon_fill:134
+  def image_shade:194
+  def _scanlines:213
+  def tile_over:226
+  def tile_border:263
+  def caption:290
+  def title_font:326
+  def chip:343
+  def focus:378
+  def focus_margin:500
+  def row:517
+  def _gloss_bar:556
+  def row_text:581
+  def header:590
+  def pivot_label:624
+  def pivot_font:635
+  def pivot_paint:650
+  def _base:701
+  def _bg_luce:705
+  def _grain:721
+  def _bg_carta:736
+  def _bg_griglia:752
+  def _bg_punti:794
+  def _ribbon:813
+  def _bg_nastri:829
+  def _bg_nxe:860
+  def _bg_aurora:906
+  def _bg_onde:921
+  def _bg_tramonto:945
+  def backdrop_kind:980
+  def backdrop:987
+  def preview:1011
+## socialui.py (531 righe) — Amici di Steam: la scheda Amici di qView (prima della Home) e la pagina di un amico.
+  def avatar:31
+  def state_color:60
+  def _ring:64
+  def paint_friend:73
+  def avatar_square:111
+  def best_avatar:143
+  def paint_friend_card:149
+  def friend_groups:191
+  def friends_builder:200
+  def _flow:223
+  def friends_status:230
+  def open_steam:242
+  def join_url:249
+  class QuickMessage:255  __init__:260 _poll:269 _send:286
+  class FriendPage:293  __init__:297 show_friend:359 _got_profile:374 _got_art:379 _fill:384 _rows:424 _library_game:444 _steam:450 _write:456 _send:460 _run:475 keyPressEvent:481 paintEvent:499
+## sounds.py (361 righe) — Suoni dell'interfaccia (assets/packs/qube, in MP3: lo spostamento e alcuni altri generati da tools/make_sounds.py,
+  def _caller:44
+  def _log:61
+  def debug_state:65
+  def configure:97
+  def reload:107
+  def _dir_pack:119
+  def pack_volume:130
+  def music_enabled:136
+  def ambient_volume:141
+  def set_pack:145
+  def _load:166
+  def preload:190
+  def play:196
+  def sound_paths:234
+  def sound_path:243
+  def music_path:259
+  def _file:269
+  def ambient:277
+  def _decode_ambient:324
+  def _start_ambient:332
+  def prewarm:347
+## spawn.py (37 righe) — Avvio di programmi e indirizzi da Qube.
+  def run:16
+  def open_with_shell:30
+## stalls.py (74 righe) — Scatti dell'interfaccia: dove si ferma Qube quando, su un certo PC, lo scorrimento si blocca per un istante.
+  def open_file:27
+  def active:41
+  def beat:50
+## steam.py (139 righe) — Rilevamento giochi Steam installati e delle loro copertine (Steam nativo o Flatpak).
+  def steam_root:18
+  def is_flatpak:25
+  def registry_path:30
+  def _library_dirs:39
+  def install_dir:51
+  def installed_games:65
+  def manifest_owner:86
+  def _cached_image:100
+  def cover_path:122
+  def header_path:127
+  def hero_path:132
+  def logo_path:137
+## steamaccounts.py (418 righe) — Account Steam per gioco: prima dell'avvio Qube passa da solo all'account scelto, senza schermate di login.
+  class SteamAccount:20  id32:28 label:32
+  def vdf_parse:41
+  def vdf_dump:66
+  def _unescape:79
+  def _loginusers_path:83
+  def accounts:88
+  def find:103
+  def _reg_node:107
+  def _reg:122
+  def _set_reg:136
+  def steam_command:152
+  def steam_exe:162
+  def _processes:173
+  def steam_pids:178
+  def steam_running:183
+  def _steam_game_running:187
+  def _terminate:199
+  def active_user32:204
+  def _set_autologin:211
+  def patch_loginusers:221
+  def _wait:240
+  def run_steam:249
+  def close_steam:258
+  def ensure_account:279
+  def wait_login:315
+  def _apps_in:334
+  def known_apps:357
+  def owners:367
+  def current:378
+  def avatar:391
+  def begin_add_account:397
+## steamfriends.py (415 righe) — Amici di Steam per la tessera Social.
+  class Friend:35  online:47 display:51 status:55 order:65
+  class Snapshot:72  online:79 playing:83
+  def avatar_path:89
+  def _names_path:103
+  def game_name:108
+  def local_friends:152
+  def configure:185
+  def _api:190
+  def webapi_friends:199
+  class FriendsService:222  __init__:225 refresh:229 _read:255 close:275
+  def service:282
+  def short_name:289
+  class Profile:295  
+  def _friends_dir:312
+  def _download:319
+  def _fetch_profile:339
+  def profile:387
+  def game_art:401
+## store.py (341 righe) — Libreria condivisa tra finestra normale e Big Picture: modifiche, salvataggio e avvio dei giochi.
+  class GameStore:14  __init__:27 find:40 save:43 _write:50 flush:59 add:68 find_by_exe:76 drop_duplicates:93 update:115 remove:120 launch:125 import_installed:149 _import_finished:172 import_message:206 art_candidates:221 fetch_art:231 _capsules_arrived:262 _art_result:267 _art_finished:278 answer_art:284 sync_minecraft:306
+## storeart.py (715 righe) — Immagini per i giochi senza copertina (Epic, GOG, Ubisoft, EA, giochi aggiunti a mano…), prese dalla vetrina di Steam.
+  def art_dir:32
+  def cached:36
+  def norm:45
+  def _tokens:58
+  def match_score:70
+  def _get:97
+  def steam_appid_for:104
+  def lookup:118
+  def _asset_urls:132
+  def _valid_image:154
+  def proposal_dir:160
+  def proposal:164
+  def has_proposal:169
+  def accept_proposal:173
+  def discard_proposal:186
+  def search:191
+  def search_thumbs:209
+  def fetch_chosen:233
+  def name_variants:253
+  def fetch:268
+  def _online:290
+  def _save:298
+  def _get_h:306
+  def _fetch_wikipedia:315
+  def configure:352
+  def sgdb_enabled:357
+  def _sgdb:361
+  def sgdb_images:365
+  def _fetch_web:381
+  def _fetch_steam:415
+  def _capsule_appid:436
+  def _has_logo:449
+  def _has_cover:461
+  def _need:473
+  def fetch_capsules:481
+  def minecraft_art:541
+  def minecraft_logo:548
+  def fetch_minecraft_logo:552
+  def _mc_wallpaper_fallback:594
+  def game_info:627
+  def _plain:636
+  def _info_steam:643
+  def _languages:660
+  def _info_wikipedia:671
+  def fetch_info:684
+## stores.py (239 righe) — Giochi installati dagli altri negozi, su Qube OS.
+  def uninstall_entries:34
+  def _first:39
+  def _read_json:43
+  def heroic_dir:54
+  def _heroic_titles:58
+  def heroic_games:68
+  def lutris_db:101
+  def lutris_games:105
+  def retroarch_dir:131
+  def retroarch_games:135
+  def installed_games:172
+  def _minecraft:189
+  def identity:194
+  def app_command:203
+  def launch:212
+## storeui.py (535 righe) — Scheda Store di qView: a sinistra le categorie (come Impostazioni), a destra gli elementi con l'anteprima dal vivo.
+  def look_categories:25
+  def builder:29
+  def _refresh:89
+  def activate:94
+  def install:102
+  def install_app:145
+  def apply:207
+  def _repaint:228
+  def _theme_preview:238
+  def _wave:341
+  def _paint_item:364
+  def _paint_app:478
+## suggest.py (77 righe) — Suggerimenti della home di qView: un gioco da (ri)scoprire e consigli per usare Qube al meglio.
+  def _ago:35
+  def suggest_game:46
+  def first_tip:76
+## tempo.py (108 righe) — Tempo di un brano: BPM e posizione della prima battuta, per la griglia del Qube Developer Kit.
+  def detect:8
+  def grid:94
+  def snap:103
+## theme.py (507 righe) — Tema di Qube: scuro, angoli arrotondati, colore principale personalizzabile.
+  def rgba:35
+  def qcolor:40
+  def _luminance:46
+  def register_font:105
+  def style_value:131
+  def _family:136
+  def configure_look:155
+  def radius:183
+  def motion_ms:191
+  def selection_grow:195
+  class unscaled:204  __enter__:206 __exit__:210
+  def _scaled_args:215
+  def _chamfer:229
+  def _install_shapes:258
+  def configure:303
+  def _pick:315
+  def nxe_family:325
+  def css_weight:330
+  def weighted:334
+  def font:348
+  def font_px:355
+  def _check_image:364
+  def _qss:376
+  def apply:484
+## tileart.py (440 righe) — Illustrazioni delle tessere senza immagine (impostazioni, Store, app): un disegno che racconta il sottomenu
+  def _a:26
+  def animated:35
+  def paint:39
+  def _pen:61
+  def _palette:66
+  def _canvas:81
+  def _font:102
+  def _picture:111
+  def _display:131
+  def _audio:151
+  def _controller:165
+  def _sliders:191
+  def _wifi:201
+  def _graph:217
+  def _rings:234
+  def _power:243
+  def _grid:257
+  def _rocket:272
+  def _blocks:295
+  def _screen:321
+  def _weather:343
+  def _bag:371
+  def _gear:393
+  def nxe_rings:414
+## tiles.py (1267 righe) — Tessere di dimensioni diverse con navigazione spaziale, ispirate alla dashboard di Xbox 360 (2011).
+  class Tile:25  
+  def flow:46
+  def _feature_cells:58
+  def featured_layout:62
+  def home_layout:75
+  def _anim:93
+  def _elide:101
+  def _relative:105
+  def _draw_logo:110
+  def _draw_feature_text:126
+  def paint_tile:149
+  def _music_lines:158
+  def _crop:178
+  def _art_job:183
+  def _art:191
+  def _draw_art:226
+  def _chip:233
+  def _paint_group:246
+  def _paint_album:270
+  def _paint_tip:351
+  def _paint_modern:383
+  def _paint_selected:498
+  class TileBoard:551  top_pad:559 top_pad:568 __init__:571 set_builder:627 _set_layout_t:648 bump:654 _set_bump:662 _paint_rect:666 _rebuild:682 current_tile:696 current_game:699 enter_from:703 select_key:715 _tile_area:720 _update_tiles:732 set_current:741 _kick:762 _tau:767 _motion_step:770 scrolling:833 _metrics:837 _base_rect:844 _rect:848 _cur_vs:851 _vs:854 _max_scroll:858 _ensure_visible:866 _set_scroll:901 hold_intro:908 play_intro:914 _set_intro:926 _art_tick:930 _end_intro:939 _sprite:944 _intro_progress:976 _neighbor:984 keyPressEvent:1024 _hit:1042 mouseMoveEvent:1045 leaveEvent:1052 mousePressEvent:1056 mouseReleaseEvent:1065 mouseDoubleClickEvent:1071 _try_activate:1076 wheelEvent:1085 resizeEvent:1091 paintEvent:1102 _paint_cells:1156 _disc_badge:1181 _paint_edit:1202 _paint_glide:1241 focusInEvent:1261 focusOutEvent:1265
+## tutorial.py (429 righe) — Giro guidato della dashboard alla fine della prima configurazione (come il tutorial della Xbox 360).
+  def _ease:28
+  def steps_for:33
+  class _Filter:77  __init__:80 eventFilter:84
+  class Tutorial:96  __init__:99 px:124 start:127 active:141 skip_held:144 _buttons:149 _cur:158 _begin_step:161 _tab_changed:167 _home_index:171 _key:178 _check:200 _complete:223 _tick:227 _skip:256 _close:265 _finish:269 paintEvent:280 _paint_check:396 _paint_keys:411
+## tvapps.py (411 righe) — App della scheda TV (YouTube, Netflix, Prime Video…), tutte in "versione TV" e col controller come
+  class TvApp:33  
+  def find_browser:59
+  def find_native:77
+  def flatpak_install:88
+  def _pname:94
+  def apps:104
+  def new_custom:116
+  def _webengine_available:125
+  def _screen_rect:134
+  def _fresh_pids:147
+  def _browser_pids:154
+  def park_cursor:161
+  class Running:178  __init__:181 refresh:189 windows:195 alive:200
+  class TvApps:204  __init__:207 _interest:211 is_running:219 engine_for:230 launch:240 _launch_native:277 _launch_qube:293 focus:320 close:336 close_all:357 open_apps:361 owner:365 front_app:372 owns:381 foreground_mode:392
+## tvbrowser.py (151 righe) — Browser di Qube per le app della TV (tutte quelle che non hanno bisogno di DRM o H.264).
+  def _arg:20
+  def main:32
+## tvui.py (269 righe) — Scheda TV di qView: DVD nel lettore, app (YouTube TV, Netflix…) e i video della cartella Video.
+  def default_video_folder:24
+  class VideoLibrary:28  __init__:32 load:38
+  def _label:74
+  def _chip:91
+  def paint_tvapp:103
+  def _cover_image:128
+  def paint_tvdisc:141
+  def paint_tvvideo:183
+  def _size:203
+  def build_tiles:207
+## tvweb.py (303 righe) — Siti web in "versione TV": niente puntatore, si va da un elemento all'altro con la croce del controller.
+  def script:32
+  def find_chromium:118
+  def chromium_args:133
+  def tv_scale:148
+  class _WS:154  __init__:157 send:179 drain:198 close:211
+  class CdpInjector:218  __init__:222 start:230 stop:238 _read_port:241 _targets:247 _run:251 _port_alive:298
+## videoplayer.py (382 righe) — Riproduzione dei DVD video a schermo intero dentro qView.
+  def _fmt:28
+  def _keep_awake:34
+  class VideoPage:40  __init__:43 px:77 open:81 open_vlc:104 _vlc_frame:133 _vlc_failed:138 close_video:143 _frame:162 _error:168 _status:179 _tick:185 _is_playing:191 _pos_dur:196 _show_osd:203 toggle:208 seek:221 next_audio:235 _note_text:258 keyPressEvent:262 focusNextPrevChild:299 wheelEvent:302 mousePressEvent:305 resizeEvent:308 paintEvent:312
+## videosui.py (333 righe) — Video locali: elenco dei video della cartella (Impostazioni › TV) con un fotogramma come copertina.
+  def _thumb_dir:21
+  def thumb_path:28
+  class Thumbnailer:33  __init__:37 request:45 stop:51 _setup:55 _next:70 _status:79 _frame:94 _give_up:113 _finish:119
+  def _size:127
+  class LocalVideosPage:131  __init__:137 px:154 reload:158 _visible_first:166 _thumb_ready:171 _image:175 showEvent:182 hideEvent:186 _row_h:191 _top:194 _ensure_visible:197 _set_scroll:211 _set_hl:215 _select:219 keyPressEvent:232 _row_at:251 mousePressEvent:255 wheelEvent:264 paintEvent:268
+## visualizer.py (306 righe) — Visualizzatore audio multibanda: analisi dello spettro in tempo reale e disegno fluido a 60 fps.
+  class Analyzer:28  __init__:31 reset:43 _setup:48 to_mono:64 feed:83 _spectrum:107 pop:118
+  class Visualizer:127  __init__:130 _on_buffer:156 _check_audio:168 _state:180 hideEvent:190 _tick:194 paintEvent:226
+## vlc.py (12994 righe) — This module provides bindings for the LibVLC public API, see
+  def str_to_bytes:66
+  def bytes_to_str:74
+  def len_args:82
+  def find_lib:92
+  class VLCException:200  
+  class memoize_parameterless:214  __init__:222 __call__:226 __repr__:233 __get__:237
+  def get_default_instance:247
+  def try_fspath:255
+  def _Cfunction:270
+  def _Cobject:288
+  def _Constructor:295
+  class _Cstruct:306  __str__:311 __repr__:315
+  class _Ctype:319  from_param:323
+  class ListPOINTER:330  __init__:333 from_param:336
+  def string_result:344
+  def class_result:358
+  class Log:370  
+  class MediaThumbnailRequest:378  __new__:379
+  class FILE:386  
+  def module_description_list:410
+  def track_description_list:423
+  class _Enum:440  __str__:445 __hash__:449 __repr__:452 __eq__:455 __ne__:460
+  class AudioEqualizer:465  __new__:476 get_amp_at_index:481 get_preamp:491 release:499 set_amp_at_index:511 set_preamp:527
+  class EventManager:543  __new__:565 event_attach:572 event_detach:630
+  class Instance:644  __new__:653 media_player_new:682 media_list_player_new:693 media_new:699 media_new_path:734 media_list_new:747 audio_output_enumerate_devices:766 audio_filter_list_get:782 video_filter_list_get:786 add_intf:790 audio_output_device_count:799 audio_output_device_id:808 audio_output_device_list_get:819 audio_output_device_longname:842 audio_output_list_get:853 dialog_set_callbacks:862 get_log_verbosity:871 log_open:879 log_set:887 log_set_file:906 log_unset:916 media_discoverer_list_get:930 media_discoverer_new:943 media_discoverer_new_from_name:964 media_library_new:968 media_new_as_node:975 media_new_callbacks:986 media_new_fd:1015 media_new_location:1040 playlist_play:1057 release:1071 renderer_discoverer_list_get:1077 renderer_discoverer_new:1091 retain:1111 set_app_id:1117 set_exit_handler:1131 set_log_verbosity:1150 set_user_agent:1158 vlm_add_broadcast:1169 vlm_add_input:1202 vlm_add_vod:1214 vlm_change_media:1238 vlm_del_media:1272 vlm_get_event_manager:1282 vlm_get_media_instance_length:1290 vlm_get_media_instance_position:1302 vlm_get_media_instance_rate:1314 vlm_get_media_instance_time:1326 vlm_pause_media:1338 vlm_play_media:1347 vlm_release:1356 vlm_seek_media:1360 vlm_set_enabled:1370 vlm_set_input:1380 vlm_set_loop:1393 vlm_set_mux:1403 vlm_set_output:1413 vlm_show_media:1425 vlm_stop_media:1443 wait:1452
+  class LogIterator:1462  __new__:1465 __iter__:1469 next:1472 __next__:1479 free:1482 has_next:1486
+  class Media:1495  __new__:1506 get_instance:1517 add_options:1520 tracks_get:1536 add_option:1563 add_option_flag:1582 duplicate:1600 event_manager:1605 get_duration:1613 get_meta:1620 get_mrl:1635 get_parsed_status:1642 get_state:1653 get_stats:1664 get_tracks_info:1674 get_type:1691 get_user_data:1701 is_parsed:1708 parse:1721 parse_async:1737 parse_stop:1759 parse_with_options:1771 player_new_from_media:1803 release:1812 retain:1821 save_meta:1828 set_meta:1835 set_user_data:1844 slaves_add:1853 slaves_clear:1872 slaves_get:1880 subitems:1897
+  class MediaDiscoverer:1907  __new__:1908 event_manager:1913 is_running:1924 localized_name:1931 media_list:1942 release:1949 start:1955 stop:1968
+  class MediaLibrary:1978  __new__:1979 load:1983 media_list:1990 release:1997 retain:2004
+  class MediaList:2012  __new__:2023 get_instance:2034 add_media:2037 count:2052 __len__:2060 event_manager:2064 index_of_item:2072 insert_media:2083 is_readonly:2094 item_at_index:2101 __getitem__:2113 __iter__:2116 lock:2120 media:2124 release:2133 remove_index:2137 retain:2147 set_media:2151 unlock:2160
+  class MediaListPlayer:2167  __new__:2175 get_instance:2187 event_manager:2192 get_media_player:2199 get_state:2209 is_playing:2216 next:2223 pause:2230 play:2234 play_item:2238 play_item_at_index:2247 __getitem__:2256 __iter__:2259 previous:2263 release:2270 retain:2279 set_media_list:2285 set_media_player:2292 set_pause:2299 set_playback_mode:2308 stop:2315
+  class MediaPlayer:2320  __new__:2328 get_instance:2343 set_mrl:2347 video_get_spu_description:2364 video_get_track_description:2368 audio_get_track_description:2372 get_full_title_descriptions:2376 get_full_chapter_descriptions:2398 video_get_size:2422 set_hwnd:2433 video_get_width:2446 video_get_height:2453 video_get_cursor:2460 audio_get_channel:2486 audio_get_delay:2493 audio_get_mute:2501 audio_get_track:2508 audio_get_track_count:2515 audio_get_volume:2522 audio_output_device_enum:2530 audio_output_device_get:2549 audio_output_device_set:2572 audio_output_get_device_type:2613 audio_output_set:2620 audio_output_set_device_type:2633 audio_set_callbacks:2637 audio_set_channel:2659 audio_set_delay:2668 audio_set_format:2678 audio_set_format_callbacks:2693 audio_set_mute:2705 audio_set_track:2720 audio_set_volume:2729 audio_set_volume_callback:2738 audio_toggle_mute:2751 get_fullscreen:2761 add_slave:2768 can_pause:2787 event_manager:2795 get_agl:2802 get_chapter:2806 get_chapter_count:2813 get_chapter_count_for_title:2820 get_fps:2829 get_hwnd:2843 get_length:2852 get_media:2859 get_nsobject:2867 get_position:2874 get_rate:2881 get_role:2890 get_state:2898 get_time:2905 get_title:2912 get_title_count:2919 get_xwindow:2926 has_vout:2936 is_playing:2943 is_seekable:2950 navigate:2957 next_chapter:2966 next_frame:2970 pause:2974 play:2978 previous_chapter:2985 program_scrambled:2989 release:2998 retain:3007 set_agl:3013 set_android_context:3017 set_chapter:3027 set_equalizer:3034 set_evas_object:3065 set_media:3075 set_nsobject:3084 set_pause:3119 set_position:3128 set_rate:3137 set_renderer:3147 set_role:3162 set_time:3171 set_title:3179 set_video_title_display:3186 set_xwindow:3196 stop:3237 will_play:3241 set_fullscreen:3248 toggle_fullscreen:3262 toggle_teletext:3270 video_get_adjust_float:3277 video_get_adjust_int:3286 video_get_aspect_ratio:3295 video_get_chapter_description:3303 video_get_crop_geometry:3313 video_get_logo_int:3320 video_get_marquee_int:3327 video_get_marquee_string:3334 video_get_scale:3341 video_get_spu:3350 video_get_spu_count:3357 video_get_spu_delay:3364 video_get_teletext:3373 video_get_title_description:3383 video_get_track:3391 video_get_track_count:3398 video_set_adjust_float:3405 video_set_adjust_int:3416 video_set_aspect_ratio:3429 video_set_callbacks:3439 video_set_crop_geometry:3479 video_set_deinterlace:3486 video_set_format:3493 video_set_format_callbacks:3511 video_set_key_input:3522 video_set_logo_int:3538 video_set_logo_string:3549 video_set_marquee_int:3558 video_set_marquee_string:3569 video_set_mouse_input:3577 video_set_scale:3590 video_set_spu:3602 video_set_spu_delay:3611 video_set_subtitle_file:3625 video_set_teletext:3636 video_set_track:3647 video_take_snapshot:3656 video_update_viewpoint:3673
+  class Renderer:3691  __new__:3692 flags:3696 hold:3707 icon_uri:3719 name:3727 release:3735 type:3742
+  class RendererDiscoverer:3752  __new__:3753 event_manager:3758 release:3776 start:3783 stop:3796
+  class AudioOutputChannel:3810  
+  class AudioOutputDeviceTypes:3840  
+  class DialogQuestionType:3879  
+  class EventType:3900  
+  class LogLevel:4108  
+  class MediaDiscovererCategory:4134  
+  class MediaParseFlag:4159  
+  class MediaParsedStatus:4190  
+  class MediaPlayerRole:4218  
+  class MediaSlaveType:4264  
+  class MediaType:4282  
+  class Meta:4314  
+  class NavigateMode:4404  
+  class PlaybackMode:4434  
+  class Position:4455  
+  class State:4497  
+  class TeletextKey:4539  
+  class TrackType:4567  
+  class VideoAdjustOption:4591  
+  class VideoLogoOption:4621  
+  class VideoMarqueeOption:4657  
+  class VideoOrient:4699  
+  class VideoProjection:4735  
+  class ModuleDescription:4759  
+  class RdDescription:4774  
+  class MediaStats:4789  
+  class MediaTrackInfo:4812  
+  class AudioTrack:4850  
+  class VideoViewpoint:4860  
+  class VideoTrack:4877  
+  class SubtitleTrack:4894  
+  class MediaTrack:4901  
+  class MediaSlave:4921  
+  class TrackDescription:4936  
+  class TitleDescription:4951  
+  class ChapterDescription:4962  
+  class AudioOutput:4975  
+  class AudioOutputDevice:4990  
+  class MediaDiscovererDescription:5003  
+  class Event:5018  
+  class EventUnion:5218  
+  class DialogCbs:5250  
+  class LogMessage:5377  
+  class AudioCleanupCb:5393  
+  class AudioDrainCb:5404  
+  class AudioFlushCb:5417  
+  class AudioPauseCb:5430  
+  class AudioPlayCb:5444  
+  class AudioResumeCb:5471  
+  class AudioSetVolumeCb:5486  
+  class AudioSetupCb:5497  
+  class Callback:5514  
+  class LogCb:5523  
+  class MediaCloseCb:5541  
+  class MediaOpenCb:5551  
+  class MediaReadCb:5573  
+  class MediaSeekCb:5593  
+  class VideoCleanupCb:5606  
+  class VideoDisplayCb:5616  
+  class VideoFormatCb:5630  
+  class VideoLockCb:5661  
+  class VideoUnlockCb:5680  
+  class CallbackDecorators:5700  
+  def libvlc_add_intf:5974
+  def libvlc_audio_equalizer_get_amp_at_index:5996
+  def libvlc_audio_equalizer_get_band_count:6019
+  def libvlc_audio_equalizer_get_band_frequency:6031
+  def libvlc_audio_equalizer_get_preamp:6054
+  def libvlc_audio_equalizer_get_preset_count:6072
+  def libvlc_audio_equalizer_get_preset_name:6084
+  def libvlc_audio_equalizer_new:6105
+  def libvlc_audio_equalizer_new_from_preset:6123
+  def libvlc_audio_equalizer_release:6148
+  def libvlc_audio_equalizer_set_amp_at_index:6166
+  def libvlc_audio_equalizer_set_preamp:6197
+  def libvlc_audio_filter_list_get:6225
+  def libvlc_audio_get_channel:6246
+  def libvlc_audio_get_delay:6259
+  def libvlc_audio_get_mute:6273
+  def libvlc_audio_get_track:6286
+  def libvlc_audio_get_track_count:6299
+  def libvlc_audio_get_track_description:6312
+  def libvlc_audio_get_volume:6330
+  def libvlc_audio_output_device_count:6344
+  def libvlc_audio_output_device_enum:6365
+  def libvlc_audio_output_device_get:6394
+  def libvlc_audio_output_device_id:6427
+  def libvlc_audio_output_device_list_get:6450
+  def libvlc_audio_output_device_list_release:6486
+  def libvlc_audio_output_device_longname:6503
+  def libvlc_audio_output_device_set:6526
+  def libvlc_audio_output_get_device_type:6580
+  def libvlc_audio_output_list_get:6591
+  def libvlc_audio_output_list_release:6610
+  def libvlc_audio_output_set:6625
+  def libvlc_audio_output_set_device_type:6651
+  def libvlc_audio_set_callbacks:6667
+  def libvlc_audio_set_channel:6710
+  def libvlc_audio_set_delay:6732
+  def libvlc_audio_set_format:6755
+  def libvlc_audio_set_format_callbacks:6787
+  def libvlc_audio_set_mute:6814
+  def libvlc_audio_set_track:6842
+  def libvlc_audio_set_volume:6864
+  def libvlc_audio_set_volume_callback:6886
+  def libvlc_audio_toggle_mute:6912
+  def libvlc_chapter_descriptions_release:6928
+  def libvlc_clearerr:6950
+  def libvlc_clock:6961
+  def libvlc_dialog_dismiss:6976
+  def libvlc_dialog_get_context:6994
+  def libvlc_dialog_post_action:7005
+  def libvlc_dialog_post_login:7032
+  def libvlc_dialog_set_callbacks:7065
+  def libvlc_dialog_set_context:7089
+  def libvlc_errmsg:7108
+  def libvlc_event_attach:7122
+  def libvlc_event_detach:7152
+  def libvlc_event_type_name:7178
+  def libvlc_free:7189
+  def libvlc_get_changeset:7202
+  def libvlc_get_compiler:7215
+  def libvlc_get_fullscreen:7228
+  def libvlc_get_log_verbosity:7241
+  def libvlc_get_version:7255
+  def libvlc_log_clear:7268
+  def libvlc_log_close:7280
+  def libvlc_log_count:7291
+  def libvlc_log_get_context:7305
+  def libvlc_log_get_iterator:7345
+  def libvlc_log_get_object:7363
+  def libvlc_log_iterator_free:7408
+  def libvlc_log_iterator_has_next:7419
+  def libvlc_log_iterator_next:7433
+  def libvlc_log_open:7456
+  def libvlc_log_set:7470
+  def libvlc_log_set_file:7504
+  def libvlc_log_unset:7527
+  def libvlc_media_add_option:7547
+  def libvlc_media_add_option_flag:7579
+  def libvlc_media_discoverer_event_manager:7612
+  def libvlc_media_discoverer_is_running:7633
+  def libvlc_media_discoverer_list_get:7650
+  def libvlc_media_discoverer_list_release:7678
+  def libvlc_media_discoverer_localized_name:7702
+  def libvlc_media_discoverer_media_list:7723
+  def libvlc_media_discoverer_new:7740
+  def libvlc_media_discoverer_new_from_name:7774
+  def libvlc_media_discoverer_release:7790
+  def libvlc_media_discoverer_start:7802
+  def libvlc_media_discoverer_stop:7821
+  def libvlc_media_duplicate:7836
+  def libvlc_media_event_manager:7847
+  def libvlc_media_get_codec_description:7865
+  def libvlc_media_get_duration:7890
+  def libvlc_media_get_meta:7903
+  def libvlc_media_get_mrl:7931
+  def libvlc_media_get_parsed_status:7944
+  def libvlc_media_get_state:7961
+  def libvlc_media_get_stats:7978
+  def libvlc_media_get_tracks_info:8001
+  def libvlc_media_get_type:8031
+  def libvlc_media_get_user_data:8047
+  def libvlc_media_is_parsed:8060
+  def libvlc_media_library_load:8079
+  def libvlc_media_library_media_list:8092
+  def libvlc_media_library_new:8109
+  def libvlc_media_library_release:8126
+  def libvlc_media_library_retain:8139
+  def libvlc_media_list_add_media:8152
+  def libvlc_media_list_count:8175
+  def libvlc_media_list_event_manager:8189
+  def libvlc_media_list_index_of_item:8207
+  def libvlc_media_list_insert_media:8231
+  def libvlc_media_list_is_readonly:8257
+  def libvlc_media_list_item_at_index:8270
+  def libvlc_media_list_lock:8295
+  def libvlc_media_list_media:8306
+  def libvlc_media_list_new:8325
+  def libvlc_media_list_player_event_manager:8342
+  def libvlc_media_list_player_get_media_player:8359
+  def libvlc_media_list_player_get_state:8381
+  def libvlc_media_list_player_is_playing:8394
+  def libvlc_media_list_player_new:8411
+  def libvlc_media_list_player_next:8428
+  def libvlc_media_list_player_pause:8441
+  def libvlc_media_list_player_play:8452
+  def libvlc_media_list_player_play_item:8463
+  def libvlc_media_list_player_play_item_at_index:8485
+  def libvlc_media_list_player_previous:8509
+  def libvlc_media_list_player_release:8526
+  def libvlc_media_list_player_retain:8541
+  def libvlc_media_list_player_set_media_list:8553
+  def libvlc_media_list_player_set_media_player:8573
+  def libvlc_media_list_player_set_pause:8595
+  def libvlc_media_list_player_set_playback_mode:8617
+  def libvlc_media_list_player_stop:8639
+  def libvlc_media_list_release:8650
+  def libvlc_media_list_remove_index:8661
+  def libvlc_media_list_retain:8684
+  def libvlc_media_list_set_media:8695
+  def libvlc_media_list_unlock:8717
+  def libvlc_media_new_as_node:8729
+  def libvlc_media_new_callbacks:8753
+  def libvlc_media_new_fd:8801
+  def libvlc_media_new_location:8839
+  def libvlc_media_new_path:8869
+  def libvlc_media_parse:8893
+  def libvlc_media_parse_async:8915
+  def libvlc_media_parse_stop:8943
+  def libvlc_media_parse_with_options:8961
+  def libvlc_media_player_add_slave:9008
+  def libvlc_media_player_can_pause:9042
+  def libvlc_media_player_event_manager:9055
+  def libvlc_media_player_get_agl:9072
+  def libvlc_media_player_get_chapter:9080
+  def libvlc_media_player_get_chapter_count:9093
+  def libvlc_media_player_get_chapter_count_for_title:9110
+  def libvlc_media_player_get_fps:9134
+  def libvlc_media_player_get_full_chapter_descriptions:9154
+  def libvlc_media_player_get_full_title_descriptions:9186
+  def libvlc_media_player_get_hwnd:9213
+  def libvlc_media_player_get_length:9228
+  def libvlc_media_player_get_media:9241
+  def libvlc_media_player_get_nsobject:9259
+  def libvlc_media_player_get_position:9272
+  def libvlc_media_player_get_rate:9285
+  def libvlc_media_player_get_role:9300
+  def libvlc_media_player_get_state:9314
+  def libvlc_media_player_get_time:9327
+  def libvlc_media_player_get_title:9340
+  def libvlc_media_player_get_title_count:9353
+  def libvlc_media_player_get_xwindow:9366
+  def libvlc_media_player_has_vout:9382
+  def libvlc_media_player_is_playing:9395
+  def libvlc_media_player_is_seekable:9408
+  def libvlc_media_player_navigate:9421
+  def libvlc_media_player_new:9443
+  def libvlc_media_player_new_from_media:9461
+  def libvlc_media_player_next_chapter:9479
+  def libvlc_media_player_next_frame:9490
+  def libvlc_media_player_pause:9501
+  def libvlc_media_player_play:9512
+  def libvlc_media_player_previous_chapter:9525
+  def libvlc_media_player_program_scrambled:9536
+  def libvlc_media_player_release:9555
+  def libvlc_media_player_retain:9570
+  def libvlc_media_player_set_agl:9582
+  def libvlc_media_player_set_android_context:9598
+  def libvlc_media_player_set_chapter:9621
+  def libvlc_media_player_set_equalizer:9641
+  def libvlc_media_player_set_evas_object:9685
+  def libvlc_media_player_set_hwnd:9708
+  def libvlc_media_player_set_media:9732
+  def libvlc_media_player_set_nsobject:9754
+  def libvlc_media_player_set_pause:9802
+  def libvlc_media_player_set_position:9824
+  def libvlc_media_player_set_rate:9846
+  def libvlc_media_player_set_renderer:9869
+  def libvlc_media_player_set_role:9897
+  def libvlc_media_player_set_time:9919
+  def libvlc_media_player_set_title:9940
+  def libvlc_media_player_set_video_title_display:9960
+  def libvlc_media_player_set_xwindow:9987
+  def libvlc_media_player_stop:10041
+  def libvlc_media_player_will_play:10052
+  def libvlc_media_release:10065
+  def libvlc_media_retain:10080
+  def libvlc_media_save_meta:10093
+  def libvlc_media_set_meta:10106
+  def libvlc_media_set_user_data:10130
+  def libvlc_media_slaves_add:10152
+  def libvlc_media_slaves_clear:10188
+  def libvlc_media_slaves_get:10202
+  def libvlc_media_slaves_release:10232
+  def libvlc_media_subitems:10254
+  def libvlc_media_tracks_get:10273
+  def libvlc_media_tracks_release:10302
+  def libvlc_module_description_list_release:10324
+  def libvlc_new:10339
+  def libvlc_playlist_play:10417
+  def libvlc_printerr:10448
+  def libvlc_release:10463
+  def libvlc_renderer_discoverer_event_manager:10475
+  def libvlc_renderer_discoverer_list_get:10501
+  def libvlc_renderer_discoverer_list_release:10528
+  def libvlc_renderer_discoverer_new:10552
+  def libvlc_renderer_discoverer_release:10585
+  def libvlc_renderer_discoverer_start:10598
+  def libvlc_renderer_discoverer_stop:10621
+  def libvlc_renderer_item_flags:10636
+  def libvlc_renderer_item_hold:10651
+  def libvlc_renderer_item_icon_uri:10671
+  def libvlc_renderer_item_name:10683
+  def libvlc_renderer_item_release:10695
+  def libvlc_renderer_item_type:10706
+  def libvlc_retain:10719
+  def libvlc_set_app_id:10731
+  def libvlc_set_exit_handler:10763
+  def libvlc_set_fullscreen:10797
+  def libvlc_set_log_verbosity:10824
+  def libvlc_set_user_agent:10845
+  def libvlc_title_descriptions_release:10871
+  def libvlc_toggle_fullscreen:10893
+  def libvlc_toggle_teletext:10907
+  def libvlc_track_description_list_release:10920
+  def libvlc_track_description_release:10935
+  def libvlc_video_filter_list_get:10947
+  def libvlc_video_get_adjust_float:10968
+  def libvlc_video_get_adjust_int:10990
+  def libvlc_video_get_aspect_ratio:11012
+  def libvlc_video_get_chapter_description:11030
+  def libvlc_video_get_crop_geometry:11053
+  def libvlc_video_get_cursor:11070
+  def libvlc_video_get_height:11111
+  def libvlc_video_get_logo_int:11126
+  def libvlc_video_get_marquee_int:11146
+  def libvlc_video_get_marquee_string:11166
+  def libvlc_video_get_scale:11186
+  def libvlc_video_get_size:11201
+  def libvlc_video_get_spu:11229
+  def libvlc_video_get_spu_count:11242
+  def libvlc_video_get_spu_delay:11255
+  def libvlc_video_get_spu_description:11270
+  def libvlc_video_get_teletext:11288
+  def libvlc_video_get_title_description:11304
+  def libvlc_video_get_track:11322
+  def libvlc_video_get_track_count:11335
+  def libvlc_video_get_track_description:11348
+  def libvlc_video_get_width:11366
+  def libvlc_video_new_viewpoint:11381
+  def libvlc_video_set_adjust_float:11394
+  def libvlc_video_set_adjust_int:11420
+  def libvlc_video_set_aspect_ratio:11448
+  def libvlc_video_set_callbacks:11471
+  def libvlc_video_set_crop_geometry:11530
+  def libvlc_video_set_deinterlace:11550
+  def libvlc_video_set_format:11570
+  def libvlc_video_set_format_callbacks:11607
+  def libvlc_video_set_key_input:11633
+  def libvlc_video_set_logo_int:11662
+  def libvlc_video_set_logo_string:11688
+  def libvlc_video_set_marquee_int:11712
+  def libvlc_video_set_marquee_string:11738
+  def libvlc_video_set_mouse_input:11761
+  def libvlc_video_set_scale:11787
+  def libvlc_video_set_spu:11812
+  def libvlc_video_set_spu_delay:11834
+  def libvlc_video_set_subtitle_file:11861
+  def libvlc_video_set_teletext:11885
+  def libvlc_video_set_track:11909
+  def libvlc_video_take_snapshot:11931
+  def libvlc_video_update_viewpoint:11965
+  def libvlc_vlm_add_broadcast:11997
+  def libvlc_vlm_add_input:12055
+  def libvlc_vlm_add_vod:12080
+  def libvlc_vlm_change_media:12121
+  def libvlc_vlm_del_media:12180
+  def libvlc_vlm_get_event_manager:12202
+  def libvlc_vlm_get_media_instance_length:12220
+  def libvlc_vlm_get_media_instance_position:12245
+  def libvlc_vlm_get_media_instance_rate:12270
+  def libvlc_vlm_get_media_instance_time:12295
+  def libvlc_vlm_pause_media:12320
+  def libvlc_vlm_play_media:12342
+  def libvlc_vlm_release:12364
+  def libvlc_vlm_seek_media:12375
+  def libvlc_vlm_set_enabled:12400
+  def libvlc_vlm_set_input:12425
+  def libvlc_vlm_set_loop:12451
+  def libvlc_vlm_set_mux:12476
+  def libvlc_vlm_set_output:12501
+  def libvlc_vlm_show_media:12526
+  def libvlc_vlm_stop_media:12557
+  def libvlc_vprinterr:12579
+  def libvlc_wait:12602
+  def callbackmethod:12703
+  def _dot2int:12731
+  def hex_version:12749
+  def libvlc_hex_version:12757
+  def debug_callback:12765
+  def print_python:12775
+  def print_version:12799
+## vlcbackend.py (203 righe) — VLC dentro Qube (libvlc): DVD (anche protetti) disegnati nella pagina video di qView, senza altre finestre.
+  def lib_dir:27
+  def available:32
+  def _load:37
+  def instance:55
+  def download:69
+  class VlcPlayer:74  __init__:80 _setup:102 _on_lock:109 _on_unlock:114 _on_display:117 open:123 stop:131 release:137 playing:145 toggle:148 position:151 duration:154 seek:157 set_volume:161 next_chapter:164 previous_chapter:167 audio_tracks:170 next_audio:177 in_menu:188 navigate:201
+## weather.py (291 righe) — Meteo per l'indicatore di qView: Open-Meteo (gratuito, senza chiave).
+  def describe:43
+  def _get_json:47
+  def locate_ip:53
+  def geocode:67
+  def forecast:76
+  def parse:89
+  class Weather:128  __init__:132 configure:145 unit:159 refresh:162 _store:190
+  def _cloud_path:201
+  def _sun:212
+  def _moon:223
+  def paint_icon:233
+  def _paint_icon:241
+  def icon_pixmap:284
+## weatherui.py (259 righe) — App Meteo di qView: riquadro nella Home e pagina a schermo intero.
+  def sky:20
+  def _deg:38
+  def paint_weather:42
+  class WeatherPage:86  __init__:91 px:101 _updated:104 keyPressEvent:107 paintEvent:125 _section:251 _card:256
+## widgets.py (965 righe) — Componenti dell'interfaccia condivisi: modello, griglia di copertine,
+  def relative_time:40
+  class GameModel:62  __init__:63 set_games:67 rowCount:72 data:75 row_of:85 game_changed:88
+  def game_folder:110
+  def group_minecraft:130
+  def is_group:150
+  def in_all:154
+  def matches_section:158
+  def sort_key:166
+  def filter_games:172
+  def most_recent:181
+  def card_rect:188
+  class GameDelegate:192  __init__:193 sizeHint:200 paint:204 _paint_card:213
+  class GameGrid:261  __init__:265 set_games:287 current_game:297 game_changed:301 resizeEvent:304 leaveEvent:310
+  class Button:317  keyPressEvent:320
+  class ComboBox:327  paintEvent:330
+  class NavButton:341  __init__:344 _restyle:355 set_count:358 paintEvent:362
+  class PivotBar:380  __init__:385 _ul_step:405 _gap:409 _rects:412 _labels:426 sizeHint:430 minimumSizeHint:437 set_index:440 paintEvent:456 mouseMoveEvent:483 leaveEvent:489 mousePressEvent:493 keyPressEvent:498 focusInEvent:506 focusOutEvent:510
+  class DetailPanel:517  __init__:527 _small:604 _empty_cover:616 _set_row:633 set_running:642 set_game:648
+  class _PathField:675  __init__:676 _pick:693 text:700
+  class GameDialog:707  __init__:708 _autoname:852 _fail:856 _accept:860 game:876
+  class EmptyState:888  __init__:889
+  class SmoothList:923  __init__:927 _go:935 scrollTo:948 wheelEvent:962
+## winctl.py (331 righe) — Finestre su Qube OS: Qube, giochi e overlay dentro gamescope (o sul desktop Plasma).
+  def _display:39
+  def _atom:52
+  def _window:61
+  def _get_card:66
+  def _set_card:77
+  def _root:88
+  def in_gamescope:93
+  def _pid_of:99
+  def window_title:105
+  def _process_path:118
+  def _top_windows:125
+  def foreground_window:138
+  def foreground_window_pid:158
+  def foreground_pid:163
+  def windows_of:167
+  def is_fullscreen:187
+  def _covers_screen:191
+  def mark_app:206
+  def tag_game_windows:212
+  def bring_to_front:221
+  def set_overlay:246
+  def keep_topmost:259
+  def minimize_async:265
+  def refit_fullscreen:269
+  def d3d_fullscreen:273
+  def fso_disabled:278
+  def enable_fso:282
+  def monitor_name:288
+  def monitors:293
+  def monitor_rect:297
+  def move_to_monitor:301
+  class ZOrderKeeper:305  __init__:308 start:311 stop:314 tick:317
+  class GameWindowMover:321  __init__:326 start:330
+## workers.py (208 righe) — Lavoro in parallelo: Qube tiene libera l'interfaccia e sposta il lavoro pesante su altri thread.
+  class _Bridge:25  __init__:28 _run:33
+  def init:40
+  def pool:47
+  def ready:55
+  def post:63
+  def run:73
+  def shutdown:88
+  class ProcessMonitor:102  __init__:107 start:119 stop:124 want:128 wake:135 listen:139 unlisten:143 processes:147 pids_named:152 _loop:156 _scan:168 _notify:193
+  def monitor:204

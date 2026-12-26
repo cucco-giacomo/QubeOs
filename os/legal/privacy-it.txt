@@ -1,0 +1,15 @@
+PRIVACY IN QUBE OS
+
+In breve: Qube OS non ha account, non raccoglie dati su di te e non li manda a nessuno. Tutto quello che scegli (nome, libreria, impostazioni) resta sul tuo PC.
+
+Quando Qube OS si collega a Internet, e con chi:
+•  Aggiornamenti del sistema: dal registro delle immagini (ghcr.io, GitHub). Come per ogni download, il server vede l'indirizzo IP.
+•  App e negozi: da Flathub (dl.flathub.org) quando li installi dallo Store di Qube.
+•  Copertine e informazioni dei giochi: da Steam e Wikipedia; da SteamGridDB solo se inserisci la tua chiave.
+•  Amici di Steam: con l'API ufficiale di Steam solo se inserisci la tua chiave.
+•  Meteo: per la città che scrivi tu. La posizione automatica (dall'indirizzo IP) è spenta finché non la accendi.
+•  I negozi e le app che installi hanno le loro regole sulla privacy, che valgono quando li usi.
+
+Nessuna statistica d'uso, nessun identificativo del PC, nessuna pubblicità.
+
+I tuoi dati sono in ~/.local/share/qube e ~/.config/qube. Impostazioni › Sistema › Ripristina le impostazioni di fabbrica li cancella tutti.

@@ -1,0 +1,15 @@
+Pacchetto di Qube (formato 1)
+
+suoni/<nome>/<nome>.mp3     suoni dell'interfaccia: move, back, tab, toggle, launch, error, enter, guide, blade, edge, blocked, boot, home
+                            (<nome>_2.mp3, <nome>_3.mp3, …: varianti, Qube ne sceglie una a caso)
+musica/<nome>/<nome>.mp3    sottofondi: amb_dash, amb_store (vanno bene anche .ogg .flac .wav)
+musica/<nome>/loop.json     punti di loop (secondi e fotogrammi; bpm e griglia delle battute; tail: la coda
+                            dopo loop_end, fino a tail_end, suona sopra l'inizio del giro successivo): prima di loop_start c'è l'intro, suonata una
+                            volta; poi si ripete da loop_start a loop_end
+icone/<nome>.png|.svg       icone che sostituiscono quelle di Qube
+pack.json                   nome, autore, versione, descrizione; "volumes": volume di ogni suono e sottofondo
+                            (1 = come Qube, da 0 a 2); "music_disabled": i sottofondi spenti
+
+Per usarlo: copia questa cartella in «pacchetti» accanto a Qube (o in %APPDATA%\Qube\pacchetti) e sceglilo in
+Impostazioni › Aspetto › Suoni (e › Icone se contiene icone). Un file che manca resta quello di Qube.
+Crealo, provalo ed esportalo con il Qube Developer Kit.

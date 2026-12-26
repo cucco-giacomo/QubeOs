@@ -1,0 +1,14 @@
+{
+  "loop_start": 16.058481,
+  "loop_end": 80.058481,
+  "sample_rate": 44100,
+  "loop_start_frame": 708179,
+  "loop_end_frame": 3530579,
+  "tail": true,
+  "tail_end": 82.058481,
+  "tail_end_frame": 3618779,
+  "bpm": 120.0,
+  "beats_per_bar": 4,
+  "bar_offset_frame": 2579,
+  "loop_bars": 32.0
+}

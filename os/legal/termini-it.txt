@@ -1,0 +1,26 @@
+TERMINI DI SERVIZIO DI QUBE OS
+Versione 1.0
+
+1. Cos'è Qube OS
+Qube OS è un sistema operativo gratuito basato su Fedora Linux e su Bazzite (Universal Blue). Comprende Qube, un'interfaccia per giocare col controller, e migliaia di programmi di altri autori, ognuno con la sua licenza libera (GPL, LGPL, MIT, Apache e altre). L'elenco completo e i testi delle licenze sono nel sistema, in /usr/share/licenses e /usr/share/qube-os/CREDITS.
+
+2. Licenza
+Puoi usare, copiare e ridistribuire Qube OS alle condizioni delle licenze dei suoi componenti. Il codice di Qube è distribuito con la licenza indicata nel file LICENSE del progetto. Nessuno di questi termini limita i diritti che le licenze libere ti danno.
+
+3. Nessuna garanzia
+Qube OS è fornito «così com'è», senza garanzie di alcun tipo, nei limiti consentiti dalla legge. L'installazione può cancellare i dati del disco che scegli: fai prima una copia di quello che ti serve. Restano salvi i diritti che la legge del tuo paese riconosce ai consumatori e che non si possono escludere.
+
+4. Giochi, negozi e account
+Qube mostra in un unico catalogo i giochi che hai già, ma non vende giochi e non è affiliato a Valve, Epic Games, GOG, Amazon, Electronic Arts, Ubisoft, Microsoft, Sony, Nintendo o altri. I negozi (Steam, Heroic, Lutris…) sono app dei rispettivi autori, scaricate da Flathub: quando li usi accetti i loro termini. I giochi restano soggetti alle loro licenze. Alcuni giochi con sistemi anti-cheat a livello del kernel non funzionano su Linux.
+
+5. Marchi
+I nomi e i marchi citati appartengono ai rispettivi proprietari e sono usati solo per indicare con cosa Qube OS è compatibile. Qube OS non usa loghi altrui.
+
+6. Contenuti da Internet
+Copertine, descrizioni e immagini dei giochi arrivano da servizi esterni (Steam, SteamGridDB con la tua chiave, Wikipedia) e appartengono ai loro autori: Qube le conserva solo sul tuo PC, per mostrarti la tua libreria.
+
+7. Aggiornamenti
+Qube OS scarica da solo gli aggiornamenti del sistema e li applica al riavvio successivo; la versione precedente resta disponibile per tornare indietro (Impostazioni › Sistema).
+
+8. Modifiche ai termini
+Se questi termini cambiano, la nuova versione sarà mostrata in Qube prima di valere.

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Qube: app da aprire sul desktop
+Exec=/usr/bin/qube-desktop-once
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

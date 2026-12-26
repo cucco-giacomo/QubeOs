@@ -1,0 +1,14 @@
+[Unit]
+Description=Qube OS: scarica i driver video scelti nell'installer (installazione senza rete)
+ConditionPathExists=/var/lib/qube/variant-pending
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash -c 'v=$(cat /var/lib/qube/variant-pending) && /usr/libexec/qube/qube-system switch "$v" && rm -f /var/lib/qube/variant-pending'
+Restart=on-failure
+RestartSec=10min
+
+[Install]
+WantedBy=multi-user.target

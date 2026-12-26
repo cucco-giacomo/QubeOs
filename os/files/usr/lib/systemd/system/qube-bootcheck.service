@@ -1,0 +1,12 @@
+[Unit]
+Description=Qube OS: altri sistemi sul PC e menu d'avvio
+After=local-fs.target
+ConditionPathExists=/usr/libexec/qube/qube-boot
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/qube/qube-boot check
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

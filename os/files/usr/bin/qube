@@ -1,0 +1,3 @@
+#!/usr/bin/bash
+# Qube (sorgente in /usr/share/qube/app, con l'ambiente Python di Qube OS)
+exec /usr/lib/qube/python/bin/python3 /usr/share/qube/app/src/main.py "$@"

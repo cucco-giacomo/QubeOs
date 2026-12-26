@@ -1,0 +1,107 @@
+#!/usr/bin/python3
+"""Primo avvio dopo l'installer di Qube OS (come root, prima della schermata d'accesso).
+
+L'installer lascia /var/lib/qube/install.json (la cartella /var passa intatta dall'installazione al sistema).
+Qui si crea l'utente, si applicano lingua, tastiera, fuso orario e nome del PC, si copiano le reti Wi-Fi
+salvate nell'installer (i controller Bluetooth associati sono già in /var/lib/bluetooth) e si accende
+l'accesso automatico nella sessione di Qube. Le scelte che servono a Qube (lingua, controller, nome) vanno
+in ~/.config/qube/install.json: la prima configurazione di Qube riprende da lì, senza richiederle.
+"""
+import json
+import os
+import pwd
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+STATE = Path("/var/lib/qube")
+SRC = STATE / "install.json"
+
+
+def run(*argv, check=False, stdin=None):
+    r = subprocess.run(list(argv), capture_output=True, text=True, input=stdin)
+    print("+", " ".join(argv), "->", r.returncode, (r.stderr or "").strip()[:300], flush=True)
+    if check and r.returncode != 0:
+        raise SystemExit(r.returncode)
+    return r
+
+
+def main():
+    data = json.loads(SRC.read_text(encoding="utf-8"))
+    user = data["user"]
+    if not re.fullmatch(r"[a-z_][a-z0-9_-]{0,30}", user.get("login", "")):
+        raise SystemExit("nome utente non valido")
+    login = user["login"]
+    sysd = data.get("system", {})
+
+    if sysd.get("locale"):
+        run("localectl", "set-locale", f"LANG={sysd['locale']}")
+    if sysd.get("keymap"):
+        run("localectl", "set-keymap", sysd["keymap"])
+        run("localectl", "set-x11-keymap", sysd.get("xkb", sysd["keymap"]))
+    if sysd.get("timezone"):
+        run("timedatectl", "set-timezone", sysd["timezone"])
+    run("timedatectl", "set-ntp", "true")
+    run("hostnamectl", "set-hostname", sysd.get("hostname") or "qube")
+
+    try:
+        pwd.getpwnam(login)
+    except KeyError:
+        run("useradd", "-m", "-G", "wheel,input,video,audio", "-c", user.get("full_name", login), login,
+            check=True)
+    if user.get("password_hash"):
+        run("usermod", "-p", user["password_hash"], login)
+    else:
+        run("passwd", "-d", login)                       # nessuna password: l'accesso è automatico
+
+    # reti Wi-Fi provate nell'installer
+    nm = STATE / "install-nm"
+    if nm.is_dir():
+        dst = Path("/etc/NetworkManager/system-connections")
+        dst.mkdir(parents=True, exist_ok=True)
+        for f in nm.glob("*.nmconnection"):
+            shutil.copy2(f, dst / f.name)
+            os.chmod(dst / f.name, 0o600)
+        shutil.rmtree(nm, ignore_errors=True)
+        run("nmcli", "connection", "reload")
+
+    # accesso automatico nella sessione di Qube
+    conf = Path("/etc/sddm.conf.d/qube.conf")
+    text = conf.read_text() if conf.exists() else "[Autologin]\nRelogin=true\nSession=qube.desktop\n"
+    text = re.sub(r"(?m)^User=.*\n?", "", text)
+    text = text.replace("[Autologin]\n", f"[Autologin]\nUser={login}\n", 1)
+    conf.write_text(text)
+
+    # le scelte per Qube, nella cartella dell'utente
+    pw = pwd.getpwnam(login)
+    cfg = Path(pw.pw_dir) / ".config" / "qube"
+    cfg.mkdir(parents=True, exist_ok=True)
+    (cfg / "install.json").write_text(json.dumps({**data.get("qube", {}), "stamp": data.get("stamp", "1")}),
+                                      encoding="utf-8")
+    for d in (Path(pw.pw_dir) / ".config", cfg, cfg / "install.json"):
+        os.chown(d, pw.pw_uid, pw.pw_gid)
+
+    # driver: l'installer ha scelto la variante; se l'immagine installata è un'altra (installazione senza rete)
+    # la si scarica appena c'è la connessione (servizio una tantum)
+    want = data.get("variant", "")
+    have = Path("/usr/share/qube-os/variant").read_text().strip() if Path("/usr/share/qube-os/variant").exists() else ""
+    if want and have and want != have:
+        (STATE / "variant-pending").write_text(want)
+
+    if data.get("mok_pending"):
+        (STATE / "mok-pending").write_text("1")
+
+    SRC.unlink()
+    print("Qube OS: primo avvio completato", flush=True)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except SystemExit:
+        raise
+    except Exception as e:                       # noqa: BLE001
+        print("Qube OS: primo avvio non riuscito:", e, file=sys.stderr)
+        sys.exit(1)

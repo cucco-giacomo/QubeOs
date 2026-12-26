@@ -1,0 +1,10 @@
+Qube OS è costruito su:
+
+- Fedora Linux (https://fedoraproject.org) — The Fedora Project
+- Bazzite (https://bazzite.gg) e Universal Blue (https://universal-blue.org), licenza Apache-2.0:
+  kernel, driver grafici, driver dei controller e integrazione del gaming
+- gamescope, MangoHud, umu-launcher, Proton (Valve e comunità), PipeWire, NetworkManager, BlueZ, KDE Plasma
+- Qt / PySide6 (LGPLv3), pygame-ce (LGPL), python-vlc / libVLC (LGPL)
+
+Qube OS non è un prodotto di Fedora, Red Hat, Universal Blue o Bazzite e non è approvato da loro.
+I testi delle licenze di ogni pacchetto sono in /usr/share/licenses.

@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "name": "Qube™ Originals",
+  "author": "Qube™ Team",
+  "version": "1.0",
+  "description": "The classic visuals of Qube",
+  "icons_tint": true,
+  "volumes": {
+    "guide": 0.67
+  },
+  "music_disabled": []
+}
