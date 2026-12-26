@@ -215,7 +215,7 @@ class FpsCounter(QWidget):
         elif self.ctl.recorder is None:
             line = "In attesa del gioco…"
         elif not self.has_pm:
-            line = "FPS: serve PresentMon (Impostazioni)"
+            line = "FPS: serve MangoHud (Impostazioni)"
         else:
             line = "In attesa dei fotogrammi…"
         p.drawText(QRectF(pad, 54 * k, r.width() - 2 * pad, 18 * k), Qt.AlignLeft | Qt.AlignVCenter, line)

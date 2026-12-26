@@ -1,4 +1,4 @@
-"""Richieste HTTPS di Qube (meteo, MusicBrainz, download di PresentMon).
+"""Richieste HTTPS di Qube (meteo, MusicBrainz, download).
 
 Si usano i certificati aggiornati di certifi: su alcuni PC l'archivio di Windows fa scegliere a Python
 una catena con un certificato scaduto ("certificate has expired"). Se la verifica con certifi non

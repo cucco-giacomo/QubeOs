@@ -217,7 +217,7 @@ class DesktopPerf(QWidget):
             self.list.addItem(QListWidgetItem(QIcon(pm), f"{name}\n{sub}"))
         self.list.blockSignals(False)
         missing = presentmon.find_exe() is None
-        self.pm_note.setText("Gli FPS si misurano con PresentMon: senza, Qube registra solo l'uso di CPU, GPU "
+        self.pm_note.setText("Gli FPS si misurano con MangoHud: senza, Qube registra solo l'uso di CPU, GPU "
                              "e memoria." if missing else "")
         self.pm_note.setVisible(missing)
         self.pm_btn.setVisible(missing)

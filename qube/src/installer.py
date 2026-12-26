@@ -17,6 +17,7 @@ from PySide6.QtWidgets import QLineEdit
 
 import log
 import osinstall
+import i18n
 import qubeos
 import sounds
 import theme
@@ -389,7 +390,8 @@ class InstallerWizard(Wizard):
         body = "\n".join([
             f"•  Qube OS {where}",
             f"•  Driver: {qubeos.VARIANTS.get(self.variant, self.variant)}",
-            f"•  Utente: {self.user_name or 'Giocatore'}" + (" (con password)" if self.password else " (senza password)"),
+            "•  " + i18n.trf("Utente: {} (con password)" if self.password else "Utente: {} (senza password)",
+                             self.user_name or i18n.tr("Giocatore")),
             "•  Controller e reti Wi-Fi collegati adesso restano collegati",
             "•  Al primo avvio scegli schermo, audio, libreria e tema",
         ])

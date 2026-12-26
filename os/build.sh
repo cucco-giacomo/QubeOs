@@ -4,14 +4,18 @@ set -euxo pipefail
 
 # --- pacchetti -----------------------------------------------------------------------------------------
 # Python e librerie di Qube (dove Fedora le ha), gli strumenti che Qube usa per il sistema.
-# gamescope, bluez e wireplumber non si installano: Bazzite ha già le sue versioni (pacchetti terra-*).
-dnf5 -y install --skip-unavailable \
-    python3-pyside6 python3-xlib python3-evdev python3-mutagen python3-numpy python3-soundfile python3-certifi \
+# Bazzite ha già versioni sue di alcuni pacchetti (mangohud, bluez, gamescope…): se uno va in conflitto
+# o non esiste si salta quello solo, gli altri si installano lo stesso
+PKGS="python3-pyside6 python3-xlib python3-evdev python3-mutagen python3-numpy python3-soundfile python3-certifi \
     mangohud umu-launcher flatpak NetworkManager bluez-tools util-linux pipewire-utils pulseaudio-utils \
     os-prober grub2-tools grub2-tools-extra cd-paranoia udisks2 jq pciutils usbutils zenity mokutil openssl \
-    google-noto-sans-fonts rsms-inter-fonts
+    google-noto-sans-fonts rsms-inter-fonts"
+dnf5 -y install --skip-unavailable $PKGS || for p in $PKGS; do
+    rpm -q --whatprovides "$p" >/dev/null 2>&1 || dnf5 -y install --skip-unavailable "$p" || echo "saltato: $p"
+done
 # senza questi Qube non parte: se mancano la costruzione si ferma qui
 rpm -q python3-pyside6 python3-xlib python3-evdev
+command -v mangohud >/dev/null
 # libvlc per i DVD e l'IPTV (RPM Fusion o negativo17, già attivi in Bazzite)
 rpm -q vlc-libs || dnf5 -y install vlc-libs
 

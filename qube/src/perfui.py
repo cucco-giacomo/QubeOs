@@ -152,7 +152,7 @@ def paint_perflive(p: QPainter, r: QRectF, tile, hovered: bool, lp: int, dpr: fl
     sf = theme.font_px(int(lp * 1.1), QFont.DemiBold)
     p.setFont(sf)
     p.drawText(QRectF(r.x() + m + tw + lp * 0.6, y0, r.width(), bh * 0.85), Qt.AlignLeft | Qt.AlignBottom,
-               "FPS" if fps else ("FPS non disponibili (manca PresentMon)" if rec and not rec.presentmon else "FPS"))
+               "FPS" if fps else ("FPS non disponibili (manca MangoHud)" if rec and not rec.presentmon else "FPS"))
     y = y0 + bh + lp * 0.6
     lf = theme.font_px(int(lp * 0.9), QFont.DemiBold)
     bw = r.width() * 0.55
@@ -219,7 +219,7 @@ def build_tiles(ctl, open_settings) -> "callable":
                                   icon="bolt", action=lambda: None))
         if pm_missing:
             out.append(tiles.Tile("pm", "action", title="FPS non misurati",
-                                  subtitle="Serve PresentMon: Impostazioni › Prestazioni", icon="info",
+                                  subtitle="Serve MangoHud: Impostazioni › Prestazioni", icon="info",
                                   action=lambda: open_settings("performance")))
         if out and out[0].kind == "perflive":
             return tiles.home_layout(rows, out[0], [], out[1:])
@@ -389,7 +389,7 @@ class PerfPage(QWidget):
         label, s = self.entries[self.sel]
         sub = "  ·  ".join(x for x in (label, s.get("gpu_name", ""),
                                        f"{fmt_dur(s.get('duration') or s.get('seconds') or 0)} misurati",
-                                       "" if s.get("presentmon") else "senza PresentMon: solo utilizzo") if x)
+                                       "" if s.get("presentmon") else "senza MangoHud: solo utilizzo") if x)
         p.setFont(theme.font_px(int(px(17))))
         p.setPen(QColor(theme.MUTED))
         p.drawText(QRectF(m, px(108), W - 2 * m, px(26)), Qt.AlignLeft | Qt.AlignVCenter, sub)
