@@ -5,6 +5,7 @@ name: Qube OS
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'os/legal/**']
   schedule:
     - cron: "0 4 * * *"          # ogni notte: aggiornamenti di Fedora e Bazzite
   workflow_dispatch:

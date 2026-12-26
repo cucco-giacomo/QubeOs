@@ -1,63 +1,111 @@
-# Qube OS
+<p align="center"><img src="docs/logo.svg" width="120" alt=""></p>
 
-Sistema operativo da salotto: si accende direttamente in Qube (a schermo intero, col controller), gioca ai giochi
-di tutti i negozi e ha un desktop completo quando serve. Basato su Fedora Atomic e Bazzite (Universal Blue).
+<h1 align="center">Qube OS</h1>
 
-## Cartelle
+<p align="center">Il PC da salotto che si usa come una console.<br>
+Si accende direttamente nei tuoi giochi, si comanda col controller e mette insieme i giochi di tutti i negozi.</p>
 
-- `qube/` – Qube (PySide6): interfaccia, libreria, Store, impostazioni, installer (`src/installer.py`)
-- `os/Containerfile`, `os/build.sh` – l'immagine bootc del sistema (tre varianti di driver video)
-- `os/files/` – file del sistema: sessione di Qube, modalità desktop, primo avvio, menu d'avvio, installazione
-- `os/iso/` – l'immagine live e la configurazione della ISO (Titanoboa)
-- `os/legal/` – termini di servizio e privacy mostrati dall'installer
-- `.github/workflows/build.yml` – costruzione automatica di immagini e ISO
+---
 
-## Come si costruisce
+## Cos'è
 
-1. Crea un repository su GitHub (anche privato) e caricaci questa cartella.
-2. Le immagini si costruiscono da sole a ogni push e ogni notte (Actions › Qube OS) e vanno su
-   `ghcr.io/<tuo-utente>/qubeos`, `qubeos-nvidia`, `qubeos-nvidia-legacy`. Rendi pubblici i tre pacchetti
-   (GitHub › Packages › Package settings) così i PC li scaricano senza accesso.
-3. La ISO: Actions › Qube OS › Run workflow › «Costruisci anche la ISO». Il file è tra gli artefatti
-   dell'esecuzione (`qubeos-installer.iso`, circa 8–10 GB). Scrivila su una chiavetta (Fedora Media Writer,
-   balenaEtcher o `dd`).
+Qube OS è un sistema operativo gratuito per giocare sulla TV o sul monitor, col controller in mano. Quando accendi
+il PC trovi subito Qube: la tua libreria, la musica, i video, le app della TV e le impostazioni, tutto a schermo
+intero e senza mouse. Quando ti serve un computer vero c'è anche il desktop completo.
 
-In locale (Fedora/Bazzite, con podman):
+È costruito su [Fedora Linux](https://fedoraproject.org) e [Bazzite](https://bazzite.gg): aggiornamenti
+automatici e sicuri, driver per il gaming e Proton per i giochi Windows.
 
-    sudo podman build -f os/Containerfile --build-arg BASE=bazzite -t qubeos .
-    sudo podman build --cap-add sys_admin --security-opt label=disable -f os/iso/Containerfile \
-        --build-arg IMAGE=localhost/qubeos -t qubeos-live .
-    git clone https://github.com/ublue-os/titanoboa && cd titanoboa && sudo TITANOBOA_CTR_IMAGE=qubeos-live ./main.sh
+## Cosa puoi fare
 
-## Come funziona
+- **Tutti i tuoi giochi in un posto solo**: Steam, Epic Games, GOG, Amazon Prime Gaming, EA, Ubisoft,
+  Battle.net, Minecraft, gli emulatori e i giochi che aggiungi tu.
+- **I negozi li scegli tu**: dallo Store di Qube installi Steam, Heroic, Lutris, Prism Launcher, RetroArch e gli
+  emulatori, Kodi, VLC e altro. Qube li riconosce e mette i loro giochi in libreria.
+- **Accesso ai negozi**: Steam si apre e si usa col controller. Per quelli che chiedono mouse e tastiera c'è il
+  tasto «Accedi da desktop»: si apre il desktop con il negozio, fai l'accesso, lo chiudi e torni a Qube.
+- **Modalità desktop**: dalla Guida (quando non stai giocando) o da Impostazioni › Sistema. Per tornare indietro
+  c'è «Torna a Qube» sul desktop.
+- **Controller di ogni marca**: Xbox, PlayStation, Switch e generici, col cavo o in Bluetooth. Puoi cambiare i
+  tasti gioco per gioco.
+- **Prestazioni**: FPS e utilizzo di processore e scheda video durante il gioco e in una scheda apposita.
+- **TV, musica e dischi**: app della TV, IPTV, CD audio e DVD.
+- **Temi**: cambi colori, dashboard, suoni e caratteri. Anche il menu d'avvio prende i colori del tema.
 
-- **Avvio**: GRUB col tema di Qube (sfondo e colori del tema scelto, rigenerato quando cambi tema). Nascosto di
-  serie; se `os-prober` trova un altro sistema il menu compare al riavvio e Qube lo dice. Impostazioni ›
-  Sistema › Menu d'avvio: solo con altri sistemi / sempre / mai.
-- **Sessione**: SDDM entra da solo nella sessione «Qube» (`qube-session`: gamescope con Qube dentro).
-- **Modalità desktop**: dalla Guida (solo senza giochi in corso) o da Impostazioni › Sistema. Si torna con
-  «Torna a Qube» sul desktop. «Accedi da desktop» per i negozi che chiedono mouse e tastiera: il desktop si apre
-  con l'app già aperta e, quando la chiudi, si torna a Qube.
-- **Negozi**: Qube fa solo il catalogo. Steam, Heroic (Epic, GOG, Amazon), Lutris (EA, Ubisoft, Battle.net),
-  Prism Launcher, emulatori, Kodi, VLC, Chrome si installano dallo Store di Qube (Flathub).
-- **Driver**: l'installer guarda la scheda video e sceglie la variante; Impostazioni › Sistema › Driver e hardware
-  la cambia (bootc switch, vale dal riavvio). Wi-Fi, Bluetooth, controller Xbox/PlayStation/Switch e audio sono
-  uguali in tutte le varianti.
-- **Aggiornamenti**: automatici (bootc), applicati al riavvio; la versione precedente resta per tornare indietro.
-- **Installer**: ISO live che si apre direttamente nell'installer di Qube, tutto col controller: lingua,
-  controller (anche Bluetooth), prova, termini, privacy, rete, hardware, disco (tutto il disco o accanto a un
-  altro sistema), nome, password, riepilogo, installazione. Al primo avvio la configurazione di Qube riprende
-  da dove era: schermo, audio, libreria, tema.
+## Di cosa hai bisogno
 
-## Limiti noti (da provare su una macchina vera)
+- Un PC a 64 bit con avvio UEFI, almeno 8 GB di RAM e un disco da almeno 64 GB (consigliato un SSD).
+- Una scheda video AMD, Intel o NVIDIA. Per le NVIDIA si consigliano le GeForce GTX 750 e successive.
+- Una chiavetta USB da almeno 16 GB per l'installazione.
+- Un controller, oppure tastiera e mouse.
 
-- Niente di questo è stato ancora avviato su un PC o in una macchina virtuale: la ISO va costruita su GitHub.
-- Nell'installer funzionano i controller Bluetooth e col cavo di tutte le marche; il ricevitore USB Xbox
-  (driver xone) funziona dal sistema installato, perché la ISO usa il kernel firmato di Fedora per partire con
-  Secure Boot.
-- Con Secure Boot acceso, al primo riavvio compare MokManager (schermata blu, con la tastiera): «Enroll MOK»,
-  password `universalblue`. È la chiave di Universal Blue che firma il kernel di Bazzite.
-- «Accanto a un altro sistema» usa lo spazio libero alla fine del disco (va liberato prima, da Windows) e la
-  partizione EFI esistente.
-- I termini di servizio e la privacy in `os/legal/` sono una bozza: falli rivedere da un legale prima di
-  distribuire.
+Funzionano quasi tutti i giochi per Windows grazie a Proton. Non funzionano i giochi con sistemi anti-cheat a
+livello del kernel (alcuni sparatutto online): controlla su [areweanticheatyet.com](https://areweanticheatyet.com)
+o su [ProtonDB](https://www.protondb.com).
+
+## Installazione
+
+1. **Scarica** la ISO dalla pagina [Releases](../../releases).
+2. **Scrivila su una chiavetta** con [Fedora Media Writer](https://fedoraproject.org/workstation/download) o
+   [Rufus](https://rufus.ie) (se Rufus lo chiede, scegli la modalità DD). Il contenuto della chiavetta verrà
+   cancellato.
+3. **Avvia il PC dalla chiavetta**: all'accensione premi il tasto del menu d'avvio (di solito F12, F11, F8 o Esc,
+   dipende dal PC) e scegli la chiavetta.
+4. **Segui l'installer col controller**:
+   - scegli la lingua;
+   - collega il controller (anche Bluetooth) e provalo;
+   - leggi e accetta i termini;
+   - connettiti a Internet;
+   - Qube OS riconosce il tuo hardware e sceglie i driver;
+   - scegli il disco: tutto il disco, oppure accanto a un altro sistema se c'è spazio libero;
+   - scrivi il tuo nome e, se vuoi, una password.
+5. **Togli la chiavetta e riavvia.** Qube OS si accende e finisci di configurarlo: schermo, audio, libreria e tema.
+   Controller e reti Wi-Fi collegati nell'installer restano collegati.
+
+<p align="center"><img src="docs/installer.jpg" width="720" alt="Alcune schermate dell'installer"></p>
+
+### Prima di installare
+
+- **Fai una copia dei tuoi file.** Se installi su tutto il disco, il contenuto viene cancellato.
+- **Accanto a Windows**: prima libera spazio da Windows (Gestione disco › Riduci volume, almeno 64 GB alla fine
+  del disco). Se il disco è protetto con BitLocker, disattivalo prima.
+- **Secure Boot**: Qube OS funziona anche con Secure Boot acceso. Al primo riavvio dopo l'installazione compare
+  una schermata blu (MokManager). Con la tastiera scegli «Enroll MOK», poi «Continue», «Yes», scrivi la password
+  `universalblue` e scegli «Reboot». Succede solo la prima volta.
+- **Ricevitore USB Xbox**: nell'installer usa il controller col cavo o in Bluetooth. Il ricevitore funziona dal
+  sistema installato.
+
+## Domande frequenti
+
+**Come accendo il menu per scegliere tra Qube OS e Windows?**
+Se Qube OS trova un altro sistema sul PC, il menu d'avvio compare da solo all'accensione e Qube te lo dice.
+Puoi scegliere quando mostrarlo in Impostazioni › Sistema › Menu d'avvio (solo con altri sistemi, sempre o mai).
+Anche con il menu nascosto puoi vederlo tenendo premuto Esc all'accensione.
+
+**Come si aggiorna?**
+Da solo: gli aggiornamenti si scaricano in background e valgono dal riavvio successivo. Se dopo un aggiornamento
+qualcosa non va, in Impostazioni › Sistema scegli «Torna alla versione precedente».
+
+**Ho cambiato scheda video.**
+Impostazioni › Sistema › Driver e hardware: Qube OS ti propone i driver giusti per la nuova scheda.
+
+**Un gioco non parte.**
+Cerca il gioco su [ProtonDB](https://www.protondb.com). Spesso basta un'altra versione di Proton, che puoi
+installare con ProtonUp-Qt dallo Store di Qube.
+
+**Come torno alle impostazioni di fabbrica?**
+Impostazioni › Sistema › Ripristina le impostazioni di fabbrica: Qube ricomincia dalla prima configurazione.
+I giochi installati restano.
+
+## Privacy
+
+Qube OS non ha account, non raccoglie dati e non mostra pubblicità. Si collega a Internet solo per gli
+aggiornamenti, per le app che installi, per le copertine dei giochi e per il meteo della città che scegli.
+I dettagli sono in [privacy](os/legal/privacy-it.txt) e nei [termini di servizio](os/legal/termini-it.txt).
+
+## Riconoscimenti
+
+Qube OS è costruito su Fedora Linux, Bazzite e Universal Blue, gamescope, Proton, MangoHud, KDE Plasma e molti
+altri progetti liberi: l'elenco è in [CREDITS](os/files/usr/share/qube-os/CREDITS). Qube OS non è affiliato né
+approvato da questi progetti né dai negozi e dai produttori citati. I loro nomi sono marchi dei rispettivi
+proprietari.
