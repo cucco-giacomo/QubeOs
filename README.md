@@ -2,6 +2,8 @@
 
 <h1 align="center">Qube OS</h1>
 
+<p align="center"><b>Italiano</b> · <a href="README.en.md">English</a></p>
+
 <p align="center">Il PC da salotto che si usa come una console.<br>
 Si accende direttamente nei tuoi giochi, si comanda col controller e mette insieme i giochi di tutti i negozi.</p>
 
