@@ -21,7 +21,6 @@ COPY os/build.sh /tmp/qube-build.sh
 
 RUN --mount=type=cache,dst=/var/cache/libdnf5 \
     VARIANT="${VARIANT}" OS_NAME="${OS_NAME}" OS_VERSION="${OS_VERSION}" REGISTRY="${REGISTRY}" \
-    bash /tmp/qube-build.sh && rm -f /tmp/qube-build.sh && \
-    ostree container commit
+    bash /tmp/qube-build.sh && rm -f /tmp/qube-build.sh
 
 RUN bootc container lint

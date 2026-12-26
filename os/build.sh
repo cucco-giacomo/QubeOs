@@ -4,15 +4,16 @@ set -euxo pipefail
 
 # --- pacchetti -----------------------------------------------------------------------------------------
 # Python e librerie di Qube (dove Fedora le ha), gli strumenti che Qube usa per il sistema.
-dnf5 -y install \
-    python3 python3-pip python3-pyside6 python3-xlib python3-evdev python3-mutagen python3-numpy \
-    python3-soundfile python3-certifi \
-    gamescope mangohud umu-launcher flatpak NetworkManager bluez bluez-tools rfkill pipewire-utils \
-    pulseaudio-utils wireplumber os-prober grub2-tools grub2-tools-extra cd-paranoia udisks2 lsof \
-    systemd-container podman skopeo jq pciutils usbutils zenity mokutil \
-    google-noto-sans-fonts google-noto-emoji-fonts rsms-inter-fonts || true
+# gamescope, bluez e wireplumber non si installano: Bazzite ha già le sue versioni (pacchetti terra-*).
+dnf5 -y install --skip-unavailable \
+    python3-pyside6 python3-xlib python3-evdev python3-mutagen python3-numpy python3-soundfile python3-certifi \
+    mangohud umu-launcher flatpak NetworkManager bluez-tools util-linux pipewire-utils pulseaudio-utils \
+    os-prober grub2-tools grub2-tools-extra cd-paranoia udisks2 jq pciutils usbutils zenity mokutil openssl \
+    google-noto-sans-fonts rsms-inter-fonts
+# senza questi Qube non parte: se mancano la costruzione si ferma qui
+rpm -q python3-pyside6 python3-xlib python3-evdev
 # libvlc per i DVD e l'IPTV (RPM Fusion o negativo17, già attivi in Bazzite)
-dnf5 -y install vlc-libs || dnf5 -y install vlc || true
+rpm -q vlc-libs || dnf5 -y install vlc-libs
 
 # pygame-ce e python-vlc non sono pacchetti di Fedora: un ambiente Python di Qube che vede anche quelli di sistema
 python3 -m venv --system-site-packages /usr/lib/qube/python
