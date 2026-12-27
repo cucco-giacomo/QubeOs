@@ -4,14 +4,14 @@ grub2:
   timeout: 3
   entries:
     - name: "Installa Qube OS"
-      linux: "/images/pxeboot/vmlinuz quiet rhgb splash root=live:CDLABEL=QubeOS-Live enforcing=0 rd.live.image"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb splash ibt=off root=live:CDLABEL=QubeOS-Live enforcing=0 rd.live.image"
       initrd: "/images/pxeboot/initrd.img"
     - name: "Installa Qube OS (grafica di base)"
-      linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=QubeOS-Live enforcing=0 rd.live.image nomodeset"
+      linux: "/images/pxeboot/vmlinuz quiet rhgb ibt=off root=live:CDLABEL=QubeOS-Live enforcing=0 rd.live.image nomodeset"
       initrd: "/images/pxeboot/initrd.img"
     - name: "Installa Qube OS (mostra i messaggi di avvio)"
-      linux: "/images/pxeboot/vmlinuz root=live:CDLABEL=QubeOS-Live enforcing=0 rd.live.image systemd.show_status=1 plymouth.enable=0"
+      linux: "/images/pxeboot/vmlinuz ibt=off root=live:CDLABEL=QubeOS-Live enforcing=0 rd.live.image systemd.show_status=1 plymouth.enable=0"
       initrd: "/images/pxeboot/initrd.img"
     - name: "Avvio in modalità testo (per la diagnosi)"
-      linux: "/images/pxeboot/vmlinuz root=live:CDLABEL=QubeOS-Live enforcing=0 rd.live.image plymouth.enable=0 systemd.unit=multi-user.target"
+      linux: "/images/pxeboot/vmlinuz ibt=off root=live:CDLABEL=QubeOS-Live enforcing=0 rd.live.image plymouth.enable=0 systemd.unit=multi-user.target"
       initrd: "/images/pxeboot/initrd.img"
