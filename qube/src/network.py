@@ -72,6 +72,15 @@ def wifi_status() -> dict:
     return st
 
 
+def wifi_radio_on():
+    """Accende il Wi-Fi se era spento (nella ISO può partire spento)."""
+    _run(["nmcli", "radio", "wifi", "on"])
+
+
+def wifi_rescan():
+    _run(["nmcli", "device", "wifi", "rescan"], timeout=15)
+
+
 def wifi_profiles() -> list[str]:
     code, text = _run(["nmcli", "-t", "-f", "NAME,TYPE", "connection", "show"])
     return [f[0] for f in map(_fields, text.splitlines()) if len(f) >= 2 and f[1] == "802-11-wireless"]

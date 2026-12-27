@@ -216,13 +216,17 @@ class InstallerWizard(Wizard):
         opts = [Opt(n["ssid"], n["ssid"], f"{n['signal']}%" + (" · protetta" if n["secured"] else ""), icon="wifi")
                 for n in (self.wifi or [])[:8]]
         if not osinstall.netinstall():
+            opts.append(Opt("rescan", "Cerca di nuovo", "Con un cavo o l'hotspot USB la rete arriva da sola",
+                            icon="refresh"))
             opts.append(Opt("skip", "Installa senza rete", "Gli aggiornamenti dopo, appena c'è la connessione",
                             icon="close"))
         else:
             opts.append(Opt("rescan", "Cerca di nuovo", "Questa chiavetta scarica Qube OS: serve Internet",
                             icon="refresh"))
         sub = "Cerco le reti Wi-Fi…" if self.net_busy == "scan" else \
-            ("Connessione…" if self.net_busy else "Con la rete Qube OS scarica i driver giusti già adesso")
+            ("Connessione…" if self.net_busy else
+             (getattr(self, "wifi_err", "") if not self.wifi and getattr(self, "wifi_err", "") else
+              "Con la rete Qube OS scarica i driver giusti già adesso"))
 
         def choose(v):
             if v == "skip":
@@ -245,11 +249,23 @@ class InstallerWizard(Wizard):
 
     def _wifi_scan(self):
         import network
-        nets, _err = network.wifi_networks()
-        self.ui_call.emit(lambda: self._wifi_found(nets))
+        import time
+        if not network.wifi_status()["available"]:
+            self.ui_call.emit(lambda: self._wifi_found([], "Nessuna scheda Wi-Fi trovata: usa un cavo o l'hotspot USB del telefono"))
+            return
+        network.wifi_radio_on()
+        nets, err = [], ""
+        # appena avviato, il Wi-Fi può metterci qualche secondo a vedere le reti: si riprova un paio di volte
+        for _ in range(3):
+            nets, err = network.wifi_networks()
+            if nets:
+                break
+            network.wifi_rescan()
+            time.sleep(5)
+        self.ui_call.emit(lambda: self._wifi_found(nets, err or ("" if nets else "Nessuna rete Wi-Fi trovata")))
 
-    def _wifi_found(self, nets):
-        self.wifi, self.net_busy = nets, ""
+    def _wifi_found(self, nets, err=""):
+        self.wifi, self.net_busy, self.wifi_err = nets, "", err
         if self.key == "network":
             self._go("network", 1, record=False)
 

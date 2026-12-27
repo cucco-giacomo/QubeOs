@@ -2135,5 +2135,8 @@
  "Utente: {}": "User: {}",
  "Driver: {}": "Drivers: {}",
  "Utente: {} (senza password)": "User: {} (no password)",
- "Utente: {} (con password)": "User: {} (with password)"
+ "Utente: {} (con password)": "User: {} (with password)",
+ "Nessuna scheda Wi-Fi trovata: usa un cavo o l'hotspot USB del telefono": "No Wi-Fi card found: use a cable or your phone's USB hotspot",
+ "Nessuna rete Wi-Fi trovata": "No Wi-Fi networks found",
+ "Con un cavo o l'hotspot USB la rete arriva da sola": "With a cable or USB hotspot the connection comes up by itself"
 }
