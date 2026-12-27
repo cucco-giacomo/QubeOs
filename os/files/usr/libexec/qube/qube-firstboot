@@ -68,11 +68,12 @@ def main():
         run("nmcli", "connection", "reload")
 
     # accesso automatico nella sessione di Qube
-    conf = Path("/etc/sddm.conf.d/qube.conf")
-    text = conf.read_text() if conf.exists() else "[Autologin]\nRelogin=true\nSession=qube.desktop\n"
-    text = re.sub(r"(?m)^User=.*\n?", "", text)
-    text = text.replace("[Autologin]\n", f"[Autologin]\nUser={login}\n", 1)
-    conf.write_text(text)
+    for conf in (Path("/etc/sddm.conf.d/qube.conf"), Path("/etc/plasmalogin.conf.d/qube.conf")):
+        conf.parent.mkdir(parents=True, exist_ok=True)
+        text = conf.read_text() if conf.exists() else "[Autologin]\nRelogin=true\nSession=qube.desktop\n"
+        text = re.sub(r"(?m)^User=.*\n?", "", text)
+        text = text.replace("[Autologin]\n", f"[Autologin]\nUser={login}\n", 1)
+        conf.write_text(text)
 
     # le scelte per Qube, nella cartella dell'utente
     pw = pwd.getpwnam(login)

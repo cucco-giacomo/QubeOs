@@ -19,9 +19,12 @@ session)
         desktop) sess=plasma.desktop ;;
         *) echo "sessione sconosciuta" >&2; exit 2 ;;
     esac
-    f=/etc/sddm.conf.d/qube.conf
-    if grep -q '^Session=' "$f"; then sed -i "s/^Session=.*/Session=$sess/" "$f"; else
-        sed -i "s/^\[Autologin\]/[Autologin]\nSession=$sess/" "$f"; fi
+    # SDDM e Plasma Login Manager (Fedora 45): si aggiornano tutti e due
+    for f in /etc/sddm.conf.d/qube.conf /etc/plasmalogin.conf.d/qube.conf; do
+        [ -f "$f" ] || continue
+        if grep -q '^Session=' "$f"; then sed -i "s/^Session=.*/Session=$sess/" "$f"; else
+            sed -i "s/^\[Autologin\]/[Autologin]\nSession=$sess/" "$f"; fi
+    done
     ;;
 switch)
     case "${2:-}" in qubeos|qubeos-nvidia|qubeos-nvidia-legacy) ;; *) echo "variante sconosciuta" >&2; exit 2 ;; esac

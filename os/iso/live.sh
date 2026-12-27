@@ -48,12 +48,15 @@ Exec=/usr/bin/qube-session --installer
 Type=Application
 DesktopNames=gamescope
 DESK
+# Fedora 45 usa Plasma Login Manager al posto di SDDM: la stessa configurazione va in tutti e due
+mkdir -p /etc/plasmalogin.conf.d
 cat >/etc/sddm.conf.d/zz-qube-live.conf <<'SDDM'
 [Autologin]
 User=liveuser
 Session=qube-installer.desktop
 Relogin=true
 SDDM
+cp /etc/sddm.conf.d/zz-qube-live.conf /etc/plasmalogin.conf.d/zz-qube-live.conf
 # la cartella dell'utente della ISO: nella ISO /var/home/liveuser restava di root, così l'utente non poteva
 # entrare (nessuna sessione partiva e SDDM chiedeva la password). Si ricrea con il proprietario giusto a ogni
 # avvio, prima della schermata di accesso.
