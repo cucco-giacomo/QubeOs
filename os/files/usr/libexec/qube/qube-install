@@ -21,7 +21,7 @@ import tempfile
 from pathlib import Path
 
 REG = Path("/usr/share/qube-os/registry").read_text().strip() if Path("/usr/share/qube-os/registry").exists() \
-    else "ghcr.io/cia0000"
+    else "ghcr.io/qubeteam"
 LOCAL = Path("/usr/share/qube-os/live-image").read_text().strip() if Path("/usr/share/qube-os/live-image").exists() \
     else f"{REG}/qubeos:stable"
 SB_KEY = "/usr/share/ublue-os/sb_pubkey.der"

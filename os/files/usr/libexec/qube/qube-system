@@ -8,7 +8,7 @@
 #   boot '<json>'               menu d'avvio: quando mostrarlo e colori del tema
 #   boot-ack                    gli altri sistemi trovati sono stati visti dall'utente
 set -euo pipefail
-REG=$(cat /usr/share/qube-os/registry 2>/dev/null || echo ghcr.io/cia0000)
+REG=$(cat /usr/share/qube-os/registry 2>/dev/null || echo ghcr.io/qubeteam)
 STATE=/var/lib/qube
 mkdir -p "$STATE"
 

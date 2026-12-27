@@ -24,7 +24,7 @@ from pathlib import Path
 
 import log
 
-REGISTRY = os.environ.get("QUBE_OS_REGISTRY", "ghcr.io/cia0000")
+REGISTRY = os.environ.get("QUBE_OS_REGISTRY", "ghcr.io/qubeteam")
 VARIANTS = {
     "qubeos": "AMD, Intel e altre schede (driver liberi)",
     "qubeos-nvidia": "NVIDIA GeForce GTX 16xx / RTX (driver NVIDIA)",

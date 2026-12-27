@@ -40,18 +40,20 @@ jobs:
       - name: Spazio sul disco
         uses: ublue-os/remove-unwanted-software@v9
       - name: Nome del registro in minuscolo
-        run: echo "REGISTRY=${REGISTRY,,}" >>"$GITHUB_ENV"
+        run: |
+          echo "REGISTRY=${REGISTRY,,}" >>"$GITHUB_ENV"
+          echo "TAG=$(date -u +%Y%m%d)" >>"$GITHUB_ENV"
       - name: Costruzione
         run: |
           sudo podman build --pull=always -f os/Containerfile \
             --build-arg BASE=${{ matrix.base }} --build-arg VARIANT=${{ matrix.variant }} \
             --build-arg REGISTRY=$REGISTRY \
-            -t $REGISTRY/${{ matrix.variant }}:stable -t $REGISTRY/${{ matrix.variant }}:$(date +%Y%m%d) .
+            -t $REGISTRY/${{ matrix.variant }}:stable -t $REGISTRY/${{ matrix.variant }}:$TAG .
       - name: Pubblicazione
         run: |
           echo "${{ secrets.GITHUB_TOKEN }}" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
           sudo podman push $REGISTRY/${{ matrix.variant }}:stable
-          sudo podman push $REGISTRY/${{ matrix.variant }}:$(date +%Y%m%d)
+          sudo podman push $REGISTRY/${{ matrix.variant }}:$TAG
 
   iso:
     needs: image

@@ -3,7 +3,7 @@
 # L'immagine live è Qube OS stesso più: kernel di Fedora firmato (parte anche con Secure Boot), initramfs
 # live, utente «liveuser» che entra da solo nella sessione dell'installer, e l'immagine da installare già
 # scaricata (così si installa anche senza rete).
-ARG IMAGE=ghcr.io/cia0000/qubeos:stable
+ARG IMAGE=ghcr.io/qubeteam/qubeos:stable
 FROM ${IMAGE}
 ARG IMAGE
 ARG EMBED=1
