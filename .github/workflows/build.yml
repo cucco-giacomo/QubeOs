@@ -14,6 +14,10 @@ on:
         description: "Costruisci anche la ISO"
         type: boolean
         default: false
+      solo_iso:
+        description: "Solo la ISO: usa le immagini già pubblicate, senza ricostruirle"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -24,6 +28,7 @@ env:
 
 jobs:
   image:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.solo_iso) }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -57,7 +62,8 @@ jobs:
 
   iso:
     needs: image
-    if: github.event_name == 'workflow_dispatch' && inputs.build_iso
+    # parte anche quando le immagini non si ricostruiscono (solo_iso), ma non se la costruzione è fallita
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && (inputs.build_iso || inputs.solo_iso) && (needs.image.result == 'success' || needs.image.result == 'skipped') }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
