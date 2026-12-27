@@ -1,0 +1,38 @@
+# Avvio di Qube OS: sfondo scuro, cubo al centro con un alone che respira, tre puntini sotto.
+Window.SetBackgroundTopColor(0.04, 0.05, 0.10);
+Window.SetBackgroundBottomColor(0.01, 0.01, 0.03);
+
+W = Window.GetWidth(); H = Window.GetHeight();
+glow = Sprite(Image("glow.png"));
+glow.SetPosition(W / 2 - glow.GetImage().GetWidth() / 2, H / 2 - glow.GetImage().GetHeight() / 2 - 40, 0);
+logo = Sprite(Image("logo.png"));
+logo.SetPosition(W / 2 - logo.GetImage().GetWidth() / 2, H / 2 - logo.GetImage().GetHeight() / 2 - 40, 1);
+
+dot_img = Image("dot.png");
+for (i = 0; i < 3; i++) {
+    dots[i] = Sprite(dot_img);
+    dots[i].SetPosition(W / 2 - 40 + i * 34, H / 2 + 110, 2);
+}
+
+t = 0;
+fun refresh() {
+    t++;
+    glow.SetOpacity(0.55 + 0.45 * Math.Sin(t / 25));
+    for (i = 0; i < 3; i++) {
+        dots[i].SetOpacity(0.25 + 0.75 * Math.Abs(Math.Sin(t / 12 - i * 0.6)));
+    }
+}
+Plymouth.SetRefreshFunction(refresh);
+
+# richiesta di password (dischi cifrati) e messaggi: testo semplice sotto i puntini
+fun display_password(prompt, bullets) {
+    s = ""; for (i = 0; i < bullets; i++) s += "•";
+    msg = Sprite(Image.Text(prompt + "  " + s, 0.9, 0.9, 1));
+    msg.SetPosition(W / 2 - msg.GetImage().GetWidth() / 2, H / 2 + 160, 3);
+}
+Plymouth.SetDisplayPasswordFunction(display_password);
+fun display_message(text) {
+    m = Sprite(Image.Text(text, 0.7, 0.72, 0.85));
+    m.SetPosition(W / 2 - m.GetImage().GetWidth() / 2, H - 60, 3);
+}
+Plymouth.SetMessageFunction(display_message);

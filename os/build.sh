@@ -23,6 +23,13 @@ rpm -q vlc-libs || dnf5 -y install vlc-libs
 python3 -m venv --system-site-packages /usr/lib/qube/python
 /usr/lib/qube/python/bin/pip install --no-cache-dir "pygame-ce>=2.5" "python-vlc>=3.0"
 
+# --- schermata di avvio (Plymouth): il cubo di Qube al posto del logo di Bazzite -----------------------
+dnf5 -y install --skip-unavailable plymouth-plugin-script
+plymouth-set-default-theme qube
+# il tema finisce dentro l'initramfs: va rigenerato per il kernel dell'immagine
+kver=$(find /usr/lib/modules -maxdepth 1 -mindepth 1 -type d -printf '%f\n' | head -1)
+DRACUT_NO_XATTR=1 dracut --no-hostonly --kver "$kver" --reproducible --zstd -v --add ostree -f "/usr/lib/modules/$kver/initramfs.img"
+
 # --- Qube ---------------------------------------------------------------------------------------------
 python3 -m compileall -q /usr/share/qube/app/src || true
 chmod 0755 /usr/bin/qube* /usr/libexec/qube/*

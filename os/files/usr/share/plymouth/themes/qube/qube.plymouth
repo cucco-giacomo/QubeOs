@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Qube
+Description=Avvio di Qube OS: il cubo e tre puntini
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/qube
+ScriptFile=/usr/share/plymouth/themes/qube/qube.script
