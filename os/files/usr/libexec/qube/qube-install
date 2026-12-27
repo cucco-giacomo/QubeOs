@@ -56,30 +56,34 @@ def online() -> bool:
 
 
 def image_for(variant: str) -> tuple[str, str]:
-    """(immagine da installare, riferimento per gli aggiornamenti)."""
+    """(sorgente da installare, riferimento per gli aggiornamenti).
+    Quando si scarica (ISO leggera, o driver diversi da quelli della ISO) la sorgente è «docker://…»: bootc scrive
+    il sistema direttamente sul disco di destinazione. Scaricarlo prima con podman non si può: nella ISO lo
+    spazio di podman è in RAM e il sistema (circa 8 GB) non ci sta."""
     target = f"{REG}/{variant}:stable"
     have_local = run(["podman", "image", "exists", LOCAL], check=False).returncode == 0
     if not have_local:                       # ISO leggera: il sistema si scarica adesso
         if not online():
             fail("serve la connessione a Internet: questa ISO scarica il sistema durante l'installazione")
-        say(6, "Scarico Qube OS (qualche minuto)")
-        run(["podman", "pull", target])
-        return target, target
+        say(6, "Scarico Qube OS sul disco (qualche minuto)")
+        return f"docker://{target}", target
     if LOCAL.split("/")[-1].split(":")[0] == variant:
         return LOCAL, target
     if online():
         say(6, "Scarico i driver giusti per la tua scheda video")
-        r = run(["podman", "pull", target], check=False)
-        if r.returncode == 0:
-            return target, target
+        return f"docker://{target}", target
     # senza rete: si installa quella della ISO e i driver arrivano al primo avvio con la rete (qube-variant)
     return LOCAL, f"{REG}/{LOCAL.split('/')[-1].split(':')[0]}:stable"
 
 
 def bootc(image: str, target_ref: str, args: list[str]):
-    cmd = ["podman", "run", "--rm", "--privileged", "--pid=host", "--security-opt", "label=type:unconfined_t",
-           "-v", "/dev:/dev", "-v", "/var/lib/containers:/var/lib/containers", "-v", "/mnt:/mnt",
-           image, "bootc", "install", *args, "--target-imgref", target_ref]
+    if image.startswith("docker://"):
+        # da Internet: bootc della ISO (è lo stesso sistema) scarica gli strati direttamente nel disco nuovo
+        cmd = ["bootc", "install", *args, "--source-imgref", image, "--target-imgref", target_ref]
+    else:
+        cmd = ["podman", "run", "--rm", "--privileged", "--pid=host", "--security-opt", "label=type:unconfined_t",
+               "-v", "/dev:/dev", "-v", "/var/lib/containers:/var/lib/containers", "-v", "/mnt:/mnt",
+               image, "bootc", "install", *args, "--target-imgref", target_ref]
     print("+", " ".join(cmd), file=sys.stderr, flush=True)
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     pct = 15
