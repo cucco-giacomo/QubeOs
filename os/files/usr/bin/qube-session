@@ -13,7 +13,8 @@ args=(-e -f --xwayland-count 2 --adaptive-sync --hdr-enabled --hdr-itm-enabled)
 [ -n "${SCREEN_HEIGHT:-}" ] && args+=(-H "$SCREEN_HEIGHT" -h "$SCREEN_HEIGHT")
 [ -n "${CUSTOM_REFRESH_RATES:-}" ] && args+=(-r "${CUSTOM_REFRESH_RATES##*,}")
 [ -n "${QUBE_OUTPUT:-}" ] && args+=(-O "$QUBE_OUTPUT")
-[ -e /dev/dri/card0 ] || args+=(--backend headless)
+# senza nessuna scheda video (card0, card1… a seconda del PC) gamescope non avrebbe dove disegnare
+compgen -G "/dev/dri/card*" >/dev/null || args+=(--backend headless)
 
 export QUBE_SESSION=gamescope
 export SDL_VIDEO_MINIMIZE_ON_FOCUS_LOSS=0
