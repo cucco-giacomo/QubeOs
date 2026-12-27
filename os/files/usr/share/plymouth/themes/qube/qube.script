@@ -1,10 +1,12 @@
-# Avvio di Qube OS: sfondo scuro, cubo al centro con un alone che respira, tre puntini sotto.
+# Avvio di Qube OS: sfondo scuro, cubo luminoso al centro con un alone che respira, tre puntini sotto.
 Window.SetBackgroundTopColor(0.04, 0.05, 0.10);
 Window.SetBackgroundBottomColor(0.01, 0.01, 0.03);
 
 W = Window.GetWidth(); H = Window.GetHeight();
 glow = Sprite(Image("glow.png"));
 glow.SetPosition(W / 2 - glow.GetImage().GetWidth() / 2, H / 2 - glow.GetImage().GetHeight() / 2 - 40, 0);
+glow2 = Sprite(Image("glow.png"));
+glow2.SetPosition(W / 2 - glow2.GetImage().GetWidth() / 2, H / 2 - glow2.GetImage().GetHeight() / 2 - 40, 0);
 logo = Sprite(Image("logo.png"));
 logo.SetPosition(W / 2 - logo.GetImage().GetWidth() / 2, H / 2 - logo.GetImage().GetHeight() / 2 - 40, 1);
 
@@ -17,7 +19,8 @@ for (i = 0; i < 3; i++) {
 t = 0;
 fun refresh() {
     t++;
-    glow.SetOpacity(0.55 + 0.45 * Math.Sin(t / 25));
+    glow.SetOpacity(0.75 + 0.25 * Math.Sin(t / 25));
+    glow2.SetOpacity(0.35 + 0.35 * Math.Sin(t / 25));
     for (i = 0; i < 3; i++) {
         dots[i].SetOpacity(0.25 + 0.75 * Math.Abs(Math.Sin(t / 12 - i * 0.6)));
     }

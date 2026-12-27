@@ -1,4 +1,5 @@
-# Alcuni firmware UEFI (per esempio certi ASUS ExpertBook) hanno codice runtime senza istruzioni ENDBR:
-# con IBT attivo il kernel va in panic appena chiama il firmware (efi_enter_virtual_mode), prima di
+# ibt=off: alcuni firmware UEFI (per esempio certi ASUS ExpertBook) hanno codice runtime senza istruzioni
+# ENDBR: con IBT attivo il kernel va in panic appena chiama il firmware (efi_enter_virtual_mode), prima di
 # mostrare qualsiasi cosa. Spegnere IBT costa pochissimo e fa partire il sistema su quei PC.
-kargs = ["ibt=off"]
+# bgrt_disable: durante l'avvio non si vede il logo del produttore del PC, solo quello di Qube.
+kargs = ["ibt=off", "bgrt_disable"]
