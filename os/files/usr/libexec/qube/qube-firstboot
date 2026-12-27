@@ -46,11 +46,28 @@ def main():
     run("timedatectl", "set-ntp", "true")
     run("hostnamectl", "set-hostname", sysd.get("hostname") or "qube")
 
+    # nei sistemi atomici i gruppi di sistema stanno in /usr/lib/group, ma useradd guarda solo /etc/group:
+    # senza questo useradd fallisce («group 'input' does not exist») e l'utente non viene creato
+    groups = []
+    etc = Path("/etc/group").read_text() if Path("/etc/group").exists() else ""
+    lib = Path("/usr/lib/group").read_text() if Path("/usr/lib/group").exists() else ""
+    for g in ("wheel", "input", "video", "audio"):
+        if not re.search(rf"(?m)^{g}:", etc):
+            m = re.search(rf"(?m)^{g}:.*$", lib)
+            if m:
+                with open("/etc/group", "a") as fh:
+                    fh.write(m.group(0) + "\n")
+                etc += m.group(0) + "\n"
+            elif run("groupadd", "-r", g).returncode != 0:
+                continue
+        groups.append(g)
     try:
         pwd.getpwnam(login)
     except KeyError:
-        run("useradd", "-m", "-G", "wheel,input,video,audio", "-c", user.get("full_name", login), login,
-            check=True)
+        r = run("useradd", "-m", "-G", ",".join(groups), "-c", user.get("full_name", login), login)
+        if r.returncode != 0:                            # piuttosto senza gruppi che senza utente
+            run("useradd", "-m", "-c", user.get("full_name", login), login, check=True)
+            run("usermod", "-aG", "wheel", login)
     if user.get("password_hash"):
         run("usermod", "-p", user["password_hash"], login)
     else:
