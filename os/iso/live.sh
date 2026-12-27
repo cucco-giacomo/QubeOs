@@ -31,7 +31,11 @@ DRACUT_NO_XATTR=1 dracut -v --force --zstd --reproducible --no-hostonly \
     --add "dmsquash-live dmsquash-live-autooverlay" "/usr/lib/modules/${kernel}/initramfs.img" "${kernel}"
 
 # 4. utente della ISO: entra da solo nella sessione dell'installer; qube-install e os-prober senza password
-useradd -m -G wheel,input,video,audio -c "Qube OS Live" liveuser || true
+# nei sistemi atomici i gruppi di sistema stanno in /usr/lib/group, ma useradd guarda solo /etc/group
+for g in wheel input video audio; do
+    grep -q "^$g:" /etc/group || grep "^$g:" /usr/lib/group >>/etc/group || groupadd -r "$g"
+done
+useradd -m -G wheel,input,video,audio -c "Qube OS Live" liveuser
 passwd -d liveuser
 cat >/etc/sudoers.d/qube-live <<'SUDO'
 liveuser ALL=(root) NOPASSWD: /usr/libexec/qube/qube-install, /usr/bin/os-prober, /usr/sbin/os-prober
