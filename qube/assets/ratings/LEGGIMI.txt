@@ -1,0 +1,7 @@
+Loghi delle classificazioni per età, usati dalla scheda «Custodia» del Qube Developer Kit.
+
+pegi-*.svg   da Wikimedia Commons (File:PEGI_3.svg, PEGI_7.svg, PEGI_12.svg, PEGI_16.svg, PEGI_18.svg)
+esrb-*.svg   dal pacchetto npm esrb-slate-gen 1.0.11 (Copyright (c) 2025 Artem Ryazanov, licenza MIT)
+
+PEGI ed ESRB sono marchi registrati dei rispettivi enti: Qube non è affiliato con loro. Su un prodotto distribuito o
+venduto si possono usare solo con una valutazione rilasciata dall'ente.

@@ -3,6 +3,8 @@
 Il foglio è quello delle custodie DVD standard (Amaray): retro + dorso + fronte, alti 183 mm, con 3 mm di
 abbondanza tutto intorno. Si parte da «Crea layout» (titolo, immagini, descrizione: il resto lo impagina Qube),
 poi si ritocca tutto a mano: ogni immagine, testo e fascia si sposta, si ridimensiona e si modifica.
+L'interno custodia è un secondo foglio delle stesse misure (documento["inside"]), stampato sul retro del primo:
+nelle custodie trasparenti si vede quando la custodia è aperta.
 Si esporta in PDF (A4 orizzontale con crocini e pieghe, oppure al formato esatto) o in PNG a 300 dpi.
 
 Le misure degli elementi sono in millimetri, con l'origine nell'angolo in alto a sinistra dell'abbondanza.
@@ -25,9 +27,17 @@ import badges
 BLEED = 3.0           # abbondanza (mm)
 FACE_W = 129.5        # fronte e retro (mm): 129,5 + 14 + 129,5 = 273 mm, come le custodie DVD standard
 HEIGHT = 183.0
+DISC = 120.0          # diametro del disco (mm)
 SAFE = 5.0            # margine di sicurezza dentro il taglio: i testi stanno qui dentro
 SPINES = [(14.0, "14 mm · DVD standard"), (9.0, "9 mm · slim"), (7.0, "7 mm · slim sottile"), (27.0, "27 mm · doppia")]
-AGES = ["", "3+", "7+", "12+", "16+", "18+"]
+# valutazioni: i loghi PEGI ed ESRB stanno in assets/ratings (sistema-valore.svg, col «+» scritto «plus»)
+RATING_SYSTEMS = [("pegi", "PEGI (Europa)"), ("esrb", "ESRB (America)"), ("qube", "Riquadro semplice")]
+RATINGS = {
+    "pegi": [(x, f"PEGI {x}") for x in ("3", "7", "12", "16", "18")],
+    "esrb": [("E", "E · Everyone"), ("E10+", "E10+ · Everyone 10+"), ("T", "T · Teen"), ("M", "M · Mature 17+"),
+             ("AO", "AO · Adults Only 18+"), ("RP", "RP · Rating Pending")],
+    "qube": [(x, x) for x in ("3+", "7+", "12+", "16+", "18+")],
+}
 PT = 0.3528           # 1 punto tipografico in mm
 
 STYLES = {   # sfondo, testo, testo secondario, riquadri, fascia chiara
@@ -104,6 +114,79 @@ def panel_bleed(spine: float, name: str) -> QRectF:
     if name == "front":
         r.adjust(0, 0, BLEED, 0)
     return r
+
+
+# ---------------------------------------------------------------- codice a barre (EAN-13)
+
+BARCODE_W, BARCODE_H = 30.0, 20.0     # mm: circa l'80% della misura standard, il minimo che i lettori leggono bene
+_EAN_L = ("0001101", "0011001", "0010011", "0111101", "0100011", "0110001", "0101111", "0111011", "0110111", "0001011")
+_EAN_PARITY = ("LLLLLL", "LLGLGG", "LLGGLG", "LLGGGL", "LGLLGG", "LGGLLG", "LGGGLL", "LGLGLG", "LGLGGL", "LGGLGL")
+
+
+def ean13(code: str) -> str:
+    """Le 13 cifre del codice: la tredicesima è di controllo e si ricalcola sempre. "" se le cifre non sono 12 o 13."""
+    d = "".join(c for c in code if c in "0123456789")
+    if len(d) not in (12, 13):
+        return ""
+    d = d[:12]
+    return d + str(-sum(int(c) * (3 if i % 2 else 1) for i, c in enumerate(d)) % 10)
+
+
+def ean13_for(title: str) -> str:
+    """Un codice inventato ma valido, sempre lo stesso per lo stesso titolo. Comincia per 2: sono i numeri riservati
+    all'uso interno, che non appartengono a nessun prodotto in vendita."""
+    import hashlib
+    n = int(hashlib.sha1(title.strip().lower().encode("utf-8")).hexdigest(), 16)
+    return ean13(f"2{n % 10 ** 11:011d}")
+
+
+def ean13_bars(code: str) -> str:
+    """I 95 moduli del codice (1 = barra) da 13 cifre."""
+    left = ""
+    for c, par in zip(code[1:7], _EAN_PARITY[int(code[0])]):
+        bits = _EAN_L[int(c)]
+        left += bits if par == "L" else "".join("10"[int(b)] for b in reversed(bits))
+    right = "".join("".join("10"[int(b)] for b in _EAN_L[int(c)]) for c in code[7:])
+    return "101" + left + "01010" + right + "101"
+
+
+def _draw_barcode(p: QPainter, r: QRectF, it: dict) -> None:
+    """Il codice su fondo bianco, coi margini vuoti che servono ai lettori (11 moduli a sinistra e 7 a destra)."""
+    p.fillRect(r, QColor("#ffffff"))
+    code = ean13(it.get("text", ""))
+    p.scale(0.1, 0.1)
+    rr = QRectF(r.x() * 10, r.y() * 10, r.width() * 10, r.height() * 10)
+    f = QFont(_family())
+    f.setWeight(QFont.DemiBold)
+    p.setPen(QColor("#000000"))
+    if not code:
+        f.setPixelSize(22)
+        p.setFont(f)
+        p.drawText(rr, Qt.AlignCenter | Qt.TextWordWrap, "servono\n12 o 13 cifre")
+        return
+    m = rr.width() / 113
+    x0, top = rr.x() + 11 * m, rr.y() + rr.height() * 0.07
+    digits = min(rr.height() * 0.17, 10 * m)
+    low = rr.bottom() - rr.height() * 0.05 - digits    # fin qui le barre normali; quelle di guardia scendono di più
+    p.setRenderHint(QPainter.Antialiasing, False)      # barre nette: i bordi sfumati confondono i lettori
+    bars = ean13_bars(code)
+    i = 0
+    while i < 95:
+        j = i
+        while j < 95 and bars[j] == bars[i]:
+            j += 1
+        if bars[i] == "1":
+            guard = i < 3 or 45 <= i < 50 or i >= 92
+            p.fillRect(QRectF(x0 + i * m, top, (j - i) * m, low + (digits * 0.5 if guard else 0) - top), QColor("#000000"))
+        i = j
+    p.setRenderHint(QPainter.Antialiasing)
+    f.setPixelSize(max(1, round(digits)))
+    p.setFont(f)
+    box = digits * 1.3
+    p.drawText(QRectF(rr.x(), low, 10 * m, box), Qt.AlignCenter, code[0])
+    for start, part in ((3, code[1:7]), (50, code[7:])):
+        for n, c in enumerate(part):
+            p.drawText(QRectF(x0 + (start + 7 * n) * m, low, 7 * m, box), Qt.AlignCenter, c)
 
 
 def _clear(c: str) -> str:
@@ -183,6 +266,8 @@ def draw_item(p: QPainter, it: dict, preview: bool = True) -> None:
             if it.get("horizontal"):
                 g = QLinearGradient(r.left(), 0, r.right(), 0)
             g.setColorAt(0, QColor(it.get("fill", "#000000")))
+            if it.get("hold"):                         # fin qui (0-1) resta il primo colore, poi sfuma
+                g.setColorAt(float(it["hold"]), QColor(it.get("fill", "#000000")))
             g.setColorAt(1, QColor(it["fill2"]))
             p.fillRect(r, g)
         else:
@@ -219,6 +304,8 @@ def draw_item(p: QPainter, it: dict, preview: bool = True) -> None:
         _draw_band(p, r, it)
     elif t == "age":
         _draw_age(p, r, it)
+    elif t == "barcode":
+        _draw_barcode(p, r, it)
     p.restore()
 
 
@@ -286,8 +373,35 @@ def _draw_band(p: QPainter, r: QRectF, it: dict) -> None:
     badges.paint_qube(p, rr, it.get("label", ""), light)
 
 
+_ratings: dict = {}
+
+
+def rating_logo(system: str, value: str):
+    """Il logo vettoriale (QSvgRenderer) di una valutazione PEGI o ESRB, None se non c'è."""
+    if (system, value) not in _ratings:
+        from PySide6.QtSvg import QSvgRenderer
+        import icons
+        f = icons.asset(f"ratings/{system}-{value.replace('+', 'plus')}.svg")
+        logo = QSvgRenderer(str(f)) if value and Path(f).is_file() else None
+        _ratings[system, value] = logo if logo is not None and logo.isValid() else None
+    return _ratings[system, value]
+
+
+def rating_width(system: str, value: str, h: float) -> float:
+    """Larghezza (mm) del logo alto `h`: i loghi non si deformano mai."""
+    logo = rating_logo(system, value)
+    return h * logo.viewBoxF().width() / logo.viewBoxF().height() if logo is not None else h * 0.8
+
+
 def _draw_age(p: QPainter, r: QRectF, it: dict) -> None:
-    """Riquadro dell'età consigliata (generico, non un marchio di classificazione)."""
+    """La valutazione: il logo PEGI o ESRB, oppure un riquadro generico con l'età consigliata."""
+    logo = rating_logo(it.get("system", ""), it.get("text", ""))
+    if logo is not None:
+        w = min(r.width(), rating_width(it["system"], it["text"], r.height()))
+        h = w / rating_width(it["system"], it["text"], 1.0)
+        p.setRenderHint(QPainter.Antialiasing)
+        logo.render(p, QRectF(r.center().x() - w / 2, r.center().y() - h / 2, w, h))
+        return
     p.setRenderHint(QPainter.Antialiasing)
     path = QPainterPath()
     path.addRoundedRect(r, 1.2, 1.2)
@@ -340,6 +454,9 @@ def draw_guides(p: QPainter, doc: dict, k: float) -> None:
     p.setPen(QPen(QColor("#4dabf7"), 1.0 / k, Qt.DotLine))
     for name in ("back", "front"):
         p.drawRect(pn[name].adjusted(SAFE, SAFE, -SAFE, -SAFE))
+    if doc.get("side") == "inside":                    # dove sta il disco (circa: cambia un po' da custodia a custodia)
+        p.setBrush(Qt.NoBrush)
+        p.drawEllipse(pn["front"].center(), DISC / 2, DISC / 2)
     p.restore()
 
 
@@ -352,6 +469,12 @@ def snap_lines(doc: dict) -> tuple[list[float], list[float]]:
           pn["front"].left() + SAFE, pn["front"].right() - SAFE]
     ys = [0, BLEED, BLEED + HEIGHT, sz.height(), BLEED + SAFE, BLEED + HEIGHT - SAFE, BLEED + HEIGHT / 2]
     return xs, ys
+
+
+def barcode_box(spine: float) -> dict:
+    """Il posto del codice a barre: sul retro in basso a destra, al centro della riga in fondo."""
+    r = panels(spine)["back"]
+    return {"x": r.right() - SAFE - 3 - BARCODE_W, "y": r.bottom() - 13 - BARCODE_H / 2, "w": BARCODE_W, "h": BARCODE_H}
 
 
 # ---------------------------------------------------------------- layout guidato
@@ -381,7 +504,10 @@ def build(spec: dict) -> dict:
     img_top = pn["front"].top() + band_h
     add(type="image", name="Copertina", path=spec.get("cover", ""), x=fb.x(), y=img_top, w=fb.width(),
         h=fb.bottom() - img_top, fit="cover")
-    ins = 13.0 if spec.get("age") else 0.0          # spazio per l'età in basso a sinistra
+    rate = {"system": spec.get("rating_system", "qube"), "text": spec.get("age", "")}
+    front_h = 14.0 if rate["system"] == "qube" else 18.0
+    front_w = rating_width(rate["system"], rate["text"], front_h)
+    ins = front_w + 2 if spec.get("age") else 0.0   # spazio per l'età in basso a sinistra
     if spec.get("title_on_front", True):
         add(type="rect", name="Sfumatura del titolo", fill="#00000000", fill2="#d0000000", x=fb.x(), y=fb.bottom() - 62,
             w=fb.width(), h=62)
@@ -397,8 +523,8 @@ def build(spec: dict) -> dict:
                 spacing=115, upper=True, x=pn["front"].x() + SAFE + ins, y=pn["front"].bottom() - 16,
                 w=FACE_W - 2 * SAFE - 2 * ins, h=8)
     if spec.get("age"):   # l'età consigliata anche sul fronte, in basso a sinistra
-        add(type="age", name="Età consigliata (fronte)", text=spec["age"], label=word(lg, "age"), fill="#ffffff", color="#15171c",
-            x=pn["front"].x() + SAFE + 1, y=pn["front"].bottom() - SAFE - 14, w=11, h=14)
+        add(type="age", name="Valutazione (fronte)", **rate, label=word(lg, "age"), fill="#ffffff", color="#15171c",
+            x=pn["front"].x() + SAFE + 1, y=pn["front"].bottom() - SAFE - front_h, w=front_w, h=front_h)
     # ---- dorso: cubo in alto, titolo in verticale (dal basso verso l'alto), «qube» in fondo
     sb = panel_bleed(s, "spine")
     add(type="rect", name="Fondo del dorso", fill=bg, fill2=QColor(bg).darker(125).name(), x=sb.x(), y=sb.y(),
@@ -499,15 +625,106 @@ def build(spec: dict) -> dict:
         x=bb.x(), y=strip_y - 3, w=bb.width(), h=bb.bottom() - strip_y + 3)
     tx = x0
     if spec.get("age"):
-        add(type="age", name="Età consigliata", text=spec["age"], label=word(lg, "age"), fill=ink, color=bg,
-            x=x0, y=strip_y, w=12, h=15)
-        tx += 16
+        back_w = rating_width(rate["system"], rate["text"], 15.0)
+        add(type="age", name="Valutazione", **rate, label=word(lg, "age"), fill=ink, color=bg,
+            x=x0, y=strip_y, w=back_w, h=15)
+        tx += back_w + 4
+    qx = x0 + cw                                       # dove finisce «qube»: a destra, o accanto al codice a barre
+    if spec.get("barcode_on", True):
+        add(type="barcode", name="Codice a barre", text=ean13(spec.get("barcode", "")) or ean13_for(spec["title"]),
+            **barcode_box(s))
+        qx -= BARCODE_W + 4
     if spec.get("footer"):   # note in fondo solo se le scrivi tu
         add(type="text", name="Note in fondo", text=spec["footer"], size=6, color=ink2, valign="middle",
-            x=tx, y=strip_y, w=x0 + cw - tx - 30, h=15)
+            x=tx, y=strip_y, w=qx - tx - 17, h=15)
     add(type="text", name="qube (retro)", text="qube", size=16, bold=True, color=ink, align="right",
-        valign="middle", x=x0 + cw - 28, y=strip_y, w=28, h=15)
-    return {"spine": s, "bg": bg, "style": style, "items": items, "spec": spec}
+        valign="middle", x=qx - 28, y=strip_y, w=28, h=15)
+    on = bool(spec.get("inside_on", True))
+    return {"spine": s, "bg": bg, "style": style, "items": items, "spec": spec, "inside_on": on,
+            "inside": build_inside(spec) if on else None}
+
+
+# ---------------------------------------------------------------- interno custodia
+
+def inside_of(doc: dict) -> dict | None:
+    """L'interno da stampare insieme alla copertina, se c'è e non è spento."""
+    return doc.get("inside") if doc.get("inside_on") else None
+
+
+def inside_art(spec: dict) -> str:
+    """L'illustrazione dell'interno: quella scelta, se no lo sfondo del retro, una schermata o la copertina."""
+    for path in (spec.get("inside_image"), spec.get("background"), *spec.get("shots", []), spec.get("cover")):
+        if path and load_image(path, True) is not None:
+            return path
+    return ""
+
+
+def build_inside(spec: dict) -> dict:
+    """Impagina l'interno: un'illustrazione su tutto il foglio, col titolo e il testo a sinistra.
+
+    Il foglio si guarda dal suo retro, quindi le facce sono specchiate: a sinistra (il riquadro «back» di `panels`)
+    c'è il rovescio del fronte, a destra (il riquadro «front») il rovescio del retro, che sta dietro al disco."""
+    s = float(spec.get("spine", 14.0))
+    style = spec.get("style", "dark")
+    lg = spec.get("case_lang", "it")
+    bg, ink, ink2, _boxc, _light = STYLES.get(style, STYLES["dark"])
+    left = panels(s)["back"]
+    sz = sheet_size(s)
+    items: list[dict] = [{"type": "rect", "name": "Fondo dell'interno", "fill": bg, "fill2": QColor(bg).darker(125).name(),
+                          "x": 0, "y": 0, "w": sz.width(), "h": sz.height()}]
+    art = inside_art(spec)
+    if art:
+        items.append({"type": "image", "name": "Illustrazione dell'interno", "path": art, "fit": "cover",
+                      "x": 0, "y": 0, "w": sz.width(), "h": sz.height()})
+    text = spec.get("inside_text", "").strip()
+    title = spec.get("inside_title", True)
+    if title or text:
+        x0, cw = left.x() + SAFE + 3, FACE_W - 2 * (SAFE + 3)
+        top, bottom = left.y() + SAFE + 6, left.bottom() - SAFE - 6
+        if art:                                        # velo sotto le scritte, che sfuma verso il disco
+            veil = QColor(bg)
+            veil.setAlpha(225)
+            items.append({"type": "rect", "name": "Velo sotto le scritte", "fill": veil.name(QColor.HexArgb),
+                          "fill2": _clear(bg), "horizontal": True, "x": 0, "y": 0, "w": BLEED + FACE_W + s,
+                          "h": sz.height(),            # col testo (o le scritte scure) resta pieno fino al loro bordo
+                          "hold": (x0 + cw) / (BLEED + FACE_W + s) if text or style == "light" else 0})
+        logo = load_image(spec.get("logo", ""), True) if style != "light" else None   # i loghi sono quasi sempre bianchi
+        head = None
+        if title and logo is not None:
+            k = min(cw / logo.width(), 26 / logo.height())
+            head = {"type": "image", "name": "Logo (interno)", "path": spec["logo"], "fit": "contain",
+                    "w": logo.width() * k, "h": logo.height() * k}
+        elif title:
+            name = spec.get("title") or word(lg, "title")
+            head = {"type": "text", "name": "Titolo (interno)", "text": name, "size": 24, "bold": True, "color": ink,
+                    "shadow": style != "light", "w": cw, "h": min(60.0, text_height(name, 24, cw, True) + 2)}
+        head_h = head["h"] + 10 if head else 0.0       # il titolo, poi la riga d'accento
+        size, th = 9.0, 0.0
+        if text:                                       # un testo lungo si rimpicciolisce finché ci sta
+            room = bottom - top - head_h
+            while (th := text_height(text, size, cw) + 2) > room and size > 6:
+                size -= 0.5
+            th = min(th, room)
+        y = top if text else left.center().y() - head_h / 2
+        if head:
+            items.append({**head, "x": x0, "y": y})
+            y += head["h"] + 4
+            items.append({"type": "rect", "name": "Riga d'accento (interno)", "x": x0, "y": y, "w": 22, "h": 1.2,
+                          "fill": "#ffffff" if style == "violet" else "#5a68f0"})
+            y += 6
+        if text:
+            items.append({"type": "text", "name": "Testo dell'interno", "text": text, "size": size, "color": ink,
+                          "x": x0, "y": y, "w": cw, "h": th})
+    return {"side": "inside", "spine": s, "bg": bg, "style": style, "items": items}
+
+
+def image_dpi(it: dict) -> float:
+    """A quanti punti per pollice esce in stampa un'immagine nel suo riquadro."""
+    img = QImage(it.get("path", ""))
+    if img.isNull():
+        return 0.0
+    fit = max if it.get("fit", "cover") == "cover" else min
+    return 25.4 / (fit(it["w"] / img.width(), it["h"] / img.height()) * float(it.get("zoom", 1.0)))
 
 
 # ---------------------------------------------------------------- esportazione
@@ -527,7 +744,7 @@ def render_image(doc: dict, dpi: int = 300) -> QImage:
     return img
 
 
-def a4_page(sheet: QImage, spine: float, dpi: int = 300) -> QImage:
+def a4_page(sheet: QImage, spine: float, dpi: int = 300, side: str = "") -> QImage:
     """Pagina A4 orizzontale pronta da stampare al 100%: il foglio al centro, nelle sue misure vere, con crocini
     di taglio, segni delle pieghe e la riga di istruzioni."""
     sz = sheet_size(spine)
@@ -542,19 +759,28 @@ def a4_page(sheet: QImage, spine: float, dpi: int = 300) -> QImage:
     p.scale(k, k)
     p.translate((297 - sz.width()) / 2, (210 - sz.height()) / 2)
     p.drawImage(QRectF(0, 0, sz.width(), sz.height()), sheet)
-    _marks(p, {"spine": spine})
+    _marks(p, {"spine": spine, "side": side})
     p.end()
     return page
 
 
-def export_png(doc: dict, path: str, dpi: int = 300, a4: bool = True) -> None:
-    """PNG a 300 dpi: di serie la pagina A4 da stampare (come il PDF), oppure il solo foglio con l'abbondanza."""
-    img = render_image(doc, dpi)
-    (a4_page(img, doc["spine"], dpi) if a4 else img).save(path)
+def export_png(doc: dict, path: str, dpi: int = 300, a4: bool = True) -> list[str]:
+    """PNG a 300 dpi: di serie la pagina A4 da stampare (come il PDF), oppure il solo foglio con l'abbondanza.
+    L'interno va in un secondo file, «nome-interno.png». Restituisce i file scritti."""
+    f = Path(path)
+    out = []
+    for side, dest in ((doc, f), (inside_of(doc), f.with_name(f"{f.stem}-interno{f.suffix or '.png'}"))):
+        if side is None:
+            continue
+        img = render_image(side, dpi)
+        if (a4_page(img, side["spine"], dpi, side.get("side", "")) if a4 else img).save(str(dest)):
+            out.append(str(dest))
+    return out
 
 
 def export_pdf(doc: dict, path: str, a4: bool = True) -> None:
-    """PDF da stampare al 100% (senza «adatta alla pagina»). A4 orizzontale: crocini di taglio e segni delle pieghe."""
+    """PDF da stampare al 100% (senza «adatta alla pagina»). A4 orizzontale: crocini di taglio e segni delle pieghe.
+    L'interno è la seconda pagina: i due fogli sono centrati, quindi in fronte-retro (lato corto) combaciano."""
     s = doc["spine"]
     sz = sheet_size(s)
     w = QPdfWriter(path)
@@ -569,10 +795,14 @@ def export_pdf(doc: dict, path: str, a4: bool = True) -> None:
     p.scale(k, k)
     ox, oy = ((page.width() - sz.width()) / 2, (page.height() - sz.height()) / 2) if a4 else (0, 0)
     p.translate(ox, oy)
-    # il foglio va nel PDF come immagine a 300 dpi: le sfumature trasparenti nei PDF non escono uguali ovunque
-    p.drawImage(QRectF(0, 0, sz.width(), sz.height()), render_image(doc, 300))
-    if a4:
-        _marks(p, doc)
+    inside = inside_of(doc)
+    for side in (doc, inside) if inside else (doc,):
+        if side is inside:
+            w.newPage()
+        # il foglio va nel PDF come immagine a 300 dpi: le sfumature trasparenti nei PDF non escono uguali ovunque
+        p.drawImage(QRectF(0, 0, sz.width(), sz.height()), render_image(side, 300))
+        if a4:
+            _marks(p, side)
     p.end()
 
 
@@ -602,9 +832,13 @@ def _marks(p: QPainter, doc: dict) -> None:
     p.setFont(f)
     p.setPen(QColor("#555555"))
     tw = sz.width() - 2 * BLEED
-    p.drawText(QPointF(left * 10, (bot + L1 + 3) * 10),
-               f"Qube · custodia DVD {tw:.1f} × {HEIGHT:.0f} mm · dorso {s:g} mm · abbondanza {BLEED:g} mm · "
-               "stampa al 100% (dimensioni reali), poi taglia sui crocini e piega sulle linee tratteggiate")
+    if doc.get("side") == "inside":
+        line = (f"Qube · INTERNO custodia {tw:.1f} × {HEIGHT:.0f} mm · va sul retro della copertina: stampa al 100% in "
+                "fronte-retro, capovolgi sul lato corto · per custodie trasparenti")
+    else:
+        line = (f"Qube · custodia DVD {tw:.1f} × {HEIGHT:.0f} mm · dorso {s:g} mm · abbondanza {BLEED:g} mm · "
+                "stampa al 100% (dimensioni reali), poi taglia sui crocini e piega sulle linee tratteggiate")
+    p.drawText(QPointF(left * 10, (bot + L1 + 3) * 10), line)
     p.restore()
 
 
@@ -625,7 +859,7 @@ class CaseCanvas(QWidget):
         self.doc = doc
         self.sel = -1
         self.guides = True
-        self.mode = "sheet"           # sheet | closed (la custodia chiusa vista da davanti)
+        self.mode = "sheet"           # sheet | closed (la custodia chiusa vista da davanti) | open (aperta, col disco)
         self._drag = None
         self.crop = -1                # immagine in «inquadra»: si vede intera, si sposta e si ingrandisce
         self.multi: set = set()       # elementi scelti insieme (Ctrl+clic, rettangolo sul vuoto, elenco)
@@ -662,6 +896,9 @@ class CaseCanvas(QWidget):
         s = self.doc["spine"]
         if self.mode == "closed":
             self._paint_closed(p, k, off)
+            return
+        if self.mode == "open":
+            self._paint_open(p, k, off)
             return
         p.save()
         p.translate(off)
@@ -731,7 +968,9 @@ class CaseCanvas(QWidget):
         f.setWeight(QFont.DemiBold)
         p.setFont(f)
         p.setPen(QColor("#c5ccd6"))
-        for name, lab in (("back", "RETRO"), ("spine", "DORSO"), ("front", "FRONTE")):
+        labels = ("DIETRO IL FRONTE", "DORSO", "LATO DISCO") if self.doc.get("side") == "inside" else (
+            "RETRO", "DORSO", "FRONTE")
+        for name, lab in zip(("back", "spine", "front"), labels):
             r = panels(s)[name]
             x = off.x() + r.center().x() * k
             p.drawText(QRectF(x - 60, off.y() - 24, 120, 18), Qt.AlignCenter, lab)
@@ -777,6 +1016,51 @@ class CaseCanvas(QWidget):
         gl.setColorAt(1, QColor(255, 255, 255, 18))
         p.fillPath(body, gl)
 
+    def _paint_open(self, p: QPainter, k: float, off: QPointF):
+        """Anteprima: la custodia trasparente aperta. L'interno si vede attraverso la plastica, a destra c'è il
+        vassoio col perno del disco."""
+        s = self.doc["spine"]
+        pn = panels(s)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.save()
+        p.translate(off)
+        p.scale(k, k)
+        trim = QRectF(BLEED, BLEED, 2 * FACE_W + s, HEIGHT)
+        case = trim.adjusted(-2.5, -2.5, 2.5, 2.5)
+        p.setPen(Qt.NoPen)
+        p.setBrush(QColor(0, 0, 0, 110))
+        p.drawRoundedRect(case.translated(1.5, 2.2), 3, 3)
+        p.setBrush(QColor("#c9ced6"))
+        p.drawRoundedRect(case, 3, 3)
+        p.save()
+        p.setClipRect(trim)
+        draw_sheet(p, self.doc)
+        p.restore()
+        for x, a, b in ((pn["spine"].left(), 90, 0), (pn["spine"].right(), 0, 90)):   # le cerniere
+            g = QLinearGradient(x - 2, 0, x + 2, 0)
+            g.setColorAt(0, QColor(0, 0, 0, a))
+            g.setColorAt(1, QColor(0, 0, 0, b))
+            p.fillRect(QRectF(x - 2, trim.top(), 4, trim.height()), g)
+        c = pn["front"].center()                       # il vassoio
+        p.setBrush(QColor(255, 255, 255, 22))
+        p.setPen(QPen(QColor(255, 255, 255, 120), 0.5))
+        p.drawEllipse(c, DISC / 2 + 1.5, DISC / 2 + 1.5)
+        p.setBrush(Qt.NoBrush)
+        p.setPen(QPen(QColor(255, 255, 255, 70), 0.4))
+        p.drawEllipse(c, 22, 22)
+        p.setBrush(QColor(235, 238, 242, 200))
+        p.setPen(QPen(QColor(0, 0, 0, 90), 0.4))
+        p.drawEllipse(c, 7.5, 7.5)
+        p.setPen(Qt.NoPen)
+        for face in (pn["back"], pn["front"]):         # riflesso della plastica
+            gl = QLinearGradient(face.topLeft(), face.bottomRight())
+            gl.setColorAt(0, QColor(255, 255, 255, 40))
+            gl.setColorAt(0.35, QColor(255, 255, 255, 8))
+            gl.setColorAt(0.36, QColor(255, 255, 255, 0))
+            gl.setColorAt(1, QColor(255, 255, 255, 16))
+            p.fillRect(face, gl)
+        p.restore()
+
     # mouse
     def _hit(self, mm: QPointF) -> int:
         items = self.doc["items"]
@@ -802,7 +1086,7 @@ class CaseCanvas(QWidget):
         self.crop_changed.emit(self.crop >= 0)
 
     def mouseDoubleClickEvent(self, e):
-        if self.mode == "closed":
+        if self.mode != "sheet":
             return
         if self.crop >= 0:
             self.set_crop(-1)
@@ -812,7 +1096,7 @@ class CaseCanvas(QWidget):
             self.set_crop(i)
 
     def mousePressEvent(self, e):
-        if self.mode == "closed":
+        if self.mode != "sheet":
             return
         mm = self.to_mm(e.position())
         k, _ = self._view()
@@ -1352,6 +1636,7 @@ def fetch_steam_art(title: str, dest: Path, lang: str = "auto") -> dict:
     if shots:
         out["shots"] = shots
     if d:
+        out["ratings"] = steam_ratings(d)
         out["desc"] = storeart._plain(d.get("short_description", ""))
         det = []
         if d.get("genres"):
@@ -1363,6 +1648,19 @@ def fetch_steam_art(title: str, dest: Path, lang: str = "auto") -> dict:
             det.append(word(lang, "rel") + ": " + rel)
         out["details"] = det
         out["languages"] = ", ".join(storeart._languages(d.get("supported_languages", "")))
+    return out
+
+
+def steam_ratings(data: dict) -> dict:
+    """Le valutazioni ufficiali del gioco dalla sua pagina Steam: {"pegi": "12", "esrb": "T"} (solo quelle che ci sono)."""
+    out = {}
+    raw = data.get("ratings")
+    for system in ("pegi", "esrb"):
+        got = (raw.get(system) or {}) if isinstance(raw, dict) else {}
+        v = str(got.get("rating", "") if isinstance(got, dict) else "").strip().upper()
+        v = {"E10": "E10+", "EC": "E"}.get(v, v)
+        if v in dict(RATINGS[system]):
+            out[system] = v
     return out
 
 
@@ -1469,7 +1767,7 @@ def run_bg(work, done):
 
 SUFFIXES = (" cover art", " box art", " key art wallpaper", " logo png transparent", " gameplay screenshot")
 ROLES = [("cover", "Copertina"), ("background", "Sfondo del retro"), ("logo", "Logo"), ("shot", "Schermata"),
-         ("sheet", "Foglio intero (fronte, dorso e retro)")]
+         ("inside", "Interno custodia"), ("sheet", "Foglio intero (fronte, dorso e retro)")]
 
 
 class WebPicker(QWidget):
@@ -1598,17 +1896,22 @@ def _thumb(url: str) -> QImage:
     return img
 
 
-TYPE_NAMES = {"image": "Immagine", "text": "Testo", "qube": "Fascia Qube", "rect": "Riquadro", "age": "Età"}
+TYPE_NAMES = {"image": "Immagine", "text": "Testo", "qube": "Fascia Qube", "rect": "Riquadro", "age": "Valutazione",
+              "barcode": "Codice a barre"}
+
+
+V_SHEET, V_INSIDE, V_CLOSED, V_OPEN, V_3D = range(5)      # le viste, nell'ordine del menu
 
 
 class CaseTab(QWidget):
-    """Scheda «Custodia» del devkit."""
+    """Scheda «Custodia» del devkit. `case` è la custodia intera, `doc` il foglio che si sta modificando: la copertina
+    (la custodia stessa) oppure il suo interno."""
 
     def __init__(self, work: Path | None = None):
         super().__init__()
         self.work = work or Path.home()
         self.spec = {"title": "", "style": "dark", "spine": 14.0, "shots": [], "label": "IMPORTED"}
-        self.doc = build(self.spec)
+        self.case = self.doc = build(self.spec)
         self._loading = False
         self.path = ""
         root = QHBoxLayout(self)
@@ -1618,7 +1921,8 @@ class CaseTab(QWidget):
         lv.setContentsMargins(0, 0, 0, 0)
         bar = QHBoxLayout()
         self.view_mode = QComboBox()
-        self.view_mode.addItems(["Foglio da stampare", "Custodia chiusa (anteprima)", "Custodia in 3D"])
+        self.view_mode.addItems(["Copertina da stampare", "Interno da stampare", "Custodia chiusa (anteprima)",
+                                 "Custodia aperta (anteprima)", "Custodia in 3D"])
         self.view_mode.currentIndexChanged.connect(self._mode)
         self.view_mode.setMinimumWidth(80)
         self.show_guides = QCheckBox("Guide (taglio, pieghe, margini)")
@@ -1760,8 +2064,22 @@ class CaseTab(QWidget):
             self.g_spine.addItem(n, mm)
         f.addRow("Dorso", self.g_spine)
         self.g_age = QComboBox()
-        self.g_age.addItems(["nessuna"] + AGES[1:])
-        f.addRow("Età consigliata", self.g_age)
+        self.g_rating_sys = QComboBox()
+        for k, n in RATING_SYSTEMS:
+            self.g_rating_sys.addItem(n, k)
+        self._found_ratings = {}                       # quelle vere del gioco trovate su Steam: {"pegi": "12", …}
+        self._fill_ages()
+        self.g_rating_sys.currentIndexChanged.connect(lambda _i: self._fill_ages())
+        f.addRow("Classificazione", self.g_rating_sys)
+        f.addRow("Valutazione", self.g_age)
+        self.g_barcode_on = QCheckBox("Codice a barre sul retro")
+        self.g_barcode_on.setChecked(True)
+        f.addRow("", self.g_barcode_on)
+        self.g_barcode = QLineEdit()
+        self.g_barcode.setPlaceholderText("vuoto: automatico dal titolo")
+        self.g_barcode.setToolTip("12 o 13 cifre (EAN-13): l'ultima, di controllo, la calcola Qube. Quello automatico è "
+                                  "valido ma inventato, per uso interno: non è registrato e non vale per la vendita")
+        f.addRow("Numero del codice", self.g_barcode)
         self.g_files = {}
         for key, lab in (("cover", "Copertina (fronte)"), ("background", "Sfondo del retro"), ("logo", "Logo del titolo")):
             row = QHBoxLayout()
@@ -1773,6 +2091,15 @@ class CaseTab(QWidget):
             row.addWidget(b)
             self.g_files[key] = ed
             f.addRow(lab, row)
+        row = QHBoxLayout()
+        ed = QLineEdit()
+        ed.setPlaceholderText("come lo sfondo del retro")
+        b = QPushButton("Scegli…")
+        b.clicked.connect(lambda _=False, e=ed: self._pick_file(e))
+        row.addWidget(ed, 1)
+        row.addWidget(b)
+        self.g_files["inside_image"] = ed
+        inside_row = row
         self.g_shots = QListWidget()
         self.g_shots.setFixedHeight(58)
         srow = QHBoxLayout()
@@ -1786,6 +2113,20 @@ class CaseTab(QWidget):
         self.g_logo_front = QCheckBox("Titolo sul fronte")
         self.g_logo_front.setChecked(True)
         f.addRow("", self.g_logo_front)
+        self.g_inside = QCheckBox("Stampa anche l'interno custodia")
+        self.g_inside.setToolTip("Una seconda pagina, da stampare sul retro della copertina: si vede aprendo le custodie "
+                                 "trasparenti (in quelle nere no)")
+        self.g_inside.setChecked(True)
+        self.g_inside.toggled.connect(self._inside_toggled)
+        f.addRow("", self.g_inside)
+        f.addRow("Immagine dell'interno", inside_row)
+        self.g_inside_title = QCheckBox("Titolo (o logo) nell'interno")
+        self.g_inside_title.setChecked(True)
+        f.addRow("", self.g_inside_title)
+        self.g_inside_text = QPlainTextEdit()
+        self.g_inside_text.setPlaceholderText("facoltativo: comandi, trama, ringraziamenti…")
+        self.g_inside_text.setFixedHeight(64)
+        f.addRow("Testo dell'interno", self.g_inside_text)
         net_row = QHBoxLayout()
         self.b_auto = QPushButton("Cerca le grafiche del gioco")
         self.b_auto.setToolTip("Dalla vetrina di Steam: copertina verticale, sfondo, logo, schermate, descrizione e lingue")
@@ -1804,7 +2145,12 @@ class CaseTab(QWidget):
         go.setObjectName("primary")
         go.clicked.connect(self._generate)
         f.addRow("", go)
-        note = QLabel("«Crea layout» rifà l'impaginazione da capo con questi dati: le modifiche a mano si perdono.")
+        self.b_inside = QPushButton("Crea solo l'interno")
+        self.b_inside.setToolTip("Rifà l'interno con questi dati e lascia la copertina com'è")
+        self.b_inside.clicked.connect(self._generate_inside)
+        f.addRow("", self.b_inside)
+        note = QLabel("«Crea layout» rifà copertina e interno da capo con questi dati: le modifiche a mano si perdono. "
+                      "«Crea solo l'interno» non tocca la copertina.")
         note.setWordWrap(True)
         note.setStyleSheet("color: #8d97a3;")
         f.addRow(note)
@@ -1825,7 +2171,8 @@ class CaseTab(QWidget):
                                           ("+ Fascia Qube", self._add_band), ("+ Riquadro", self._add_rect),
                                           ("Duplica", self._dup), ("Elimina", self._delete),
                                           ("Avanti", lambda: self._order(1)), ("Dietro", lambda: self._order(-1)),
-                                          ("+ Foglio intero", self._add_sheet))):
+                                          ("+ Foglio intero", self._add_sheet),
+                                          ("+ Codice a barre", self._add_barcode))):
             b = QPushButton(text)
             b.setMinimumWidth(40)
             b.clicked.connect(slot)
@@ -1859,6 +2206,11 @@ class CaseTab(QWidget):
         self.p_shadow.toggled.connect(lambda x: self._set("shadow", x))
         self.p_light = QCheckBox("Fascia per temi chiari (viola)")
         self.p_light.toggled.connect(lambda x: self._set("light", x))
+        self.p_rating = QComboBox()
+        for sys_, _n in RATING_SYSTEMS:
+            for val, n in RATINGS[sys_]:
+                self.p_rating.addItem(n if sys_ == "pegi" else f"{'ESRB' if sys_ == 'esrb' else 'Riquadro'} {n}", (sys_, val))
+        self.p_rating.currentIndexChanged.connect(self._set_rating)
         self.p_align = QComboBox()
         for k, n in (("left", "Sinistra"), ("center", "Centro"), ("right", "Destra")):
             self.p_align.addItem(n, k)
@@ -1900,7 +2252,7 @@ class CaseTab(QWidget):
         self.p_name = QLineEdit()
         self.p_name.editingFinished.connect(lambda: (self._set("name", self.p_name.text()), self._fill_list()))
         self._rows = {}
-        for lab, wdg in (("Nome", self.p_name), ("Testo", self.p_text), ("Dimensione", self.p_size),
+        for lab, wdg in (("Nome", self.p_name), ("Valutazione", self.p_rating), ("Testo", self.p_text), ("Dimensione", self.p_size),
                          ("Colore", self.p_color), ("Allineamento", self.p_align), ("In verticale", self.p_valign),
                          ("Direzione", self.p_rot), ("", self.p_bold), (" ", self.p_upper), ("  ", self.p_shadow),
                          ("Immagine", self.p_img), ("Inquadra", self.p_crop), ("Adattamento", self.p_fit), ("Inquadratura", self.p_reset),
@@ -1927,6 +2279,16 @@ class CaseTab(QWidget):
         self._side_sc, self._side_w = sc, w
         self._fit_side()
         return sc
+
+    def _fill_ages(self, value: str = ""):
+        """Le valutazioni del sistema scelto. Da un sistema all'altro non si convertono (sono giudizi diversi): si
+        rimette quella vera del gioco, se Steam la dà."""
+        system = self.g_rating_sys.currentData()
+        self.g_age.clear()
+        self.g_age.addItem("nessuna", "")
+        for v, n in RATINGS[system]:
+            self.g_age.addItem(n, v)
+        self.g_age.setCurrentIndex(max(0, self.g_age.findData(value or self._found_ratings.get(system, ""))))
 
     def _fit_side(self):
         """Il pannello è sempre largo quanto serve ai suoi campi (con i caratteri del sistema, i temi…): niente tagli."""
@@ -1966,12 +2328,14 @@ class CaseTab(QWidget):
     def _show_props(self, i: int):
         it = self.doc["items"][i] if 0 <= i < len(self.doc["items"]) else None
         t = it["type"] if it else ""
+        logo = t == "age" and it.get("system", "qube") != "qube"      # nei loghi non c'è niente da colorare o scrivere
         vis = {
-            self.p_name: bool(it), self.p_text: t in ("text", "age", "qube"), self.p_size: t == "text",
-            self.p_color: t in ("text", "age"), self.p_align: t == "text", self.p_valign: t == "text",
+            self.p_name: bool(it), self.p_rating: t == "age",
+            self.p_text: t in ("text", "age", "qube", "barcode") and not logo, self.p_size: t == "text",
+            self.p_color: t in ("text", "age") and not logo, self.p_align: t == "text", self.p_valign: t == "text",
             self.p_rot: t in ("text", "image", "qube"), self.p_bold: t == "text", self.p_upper: t == "text",
             self.p_shadow: t == "text", self.p_img: t == "image", self.p_crop: t == "image", self.p_fit: t == "image",
-            self.p_reset: t == "image", self.p_fill: t in ("rect", "age"), self.p_fill2: t == "rect",
+            self.p_reset: t == "image", self.p_fill: t in ("rect", "age") and not logo, self.p_fill2: t == "rect",
             self.p_light: t == "qube", self.p_opacity: bool(it),
         }
         for wdg, on in vis.items():
@@ -1986,6 +2350,10 @@ class CaseTab(QWidget):
         self._loading = True
         self.p_name.setText(it.get("name", ""))
         self.p_text.setPlainText(it.get("label", "") if t == "qube" else it.get("text", ""))
+        if t == "age":
+            want = (it.get("system", "qube"), it.get("text", ""))
+            self.p_rating.setCurrentIndex(next((n for n in range(self.p_rating.count())
+                                                if tuple(self.p_rating.itemData(n)) == want), -1))
         self.p_size.setValue(float(it.get("size", 10)))
         self.p_color.set_value(it.get("color", "#ffffff"))
         self.p_fill.set_value(it.get("fill", "#000000"))
@@ -2013,6 +2381,19 @@ class CaseTab(QWidget):
         if key == "text" and it["type"] == "qube":
             key = "label"
         it[key] = val
+        self.canvas.update()
+
+    def _set_rating(self, i: int):
+        """Cambia la valutazione scelta sul foglio: stessa altezza e stesso angolo, larghezza secondo il logo."""
+        items = self.doc["items"]
+        if self._loading or i < 0 or not (0 <= self.canvas.sel < len(items)):
+            return
+        it = items[self.canvas.sel]
+        if it["type"] != "age":
+            return
+        it["system"], it["text"] = self.p_rating.itemData(i)
+        it["w"] = rating_width(it["system"], it["text"], it["h"])
+        self._show_props(self.canvas.sel)
         self.canvas.update()
 
     def _on_canvas_change(self):
@@ -2064,6 +2445,17 @@ class CaseTab(QWidget):
 
     def _add_rect(self):
         self._insert({"type": "rect", "name": "Riquadro", "fill": "#5a68f0", **self._center_box(60, 30)})
+
+    def _add_barcode(self):
+        """Sul retro della copertina, in basso a destra; se lì c'è la scritta «qube» le fa posto."""
+        if self.doc is not self.case:
+            self.view_mode.setCurrentIndex(V_SHEET)
+        box = barcode_box(self.doc["spine"])
+        for it in self.doc["items"]:
+            if it.get("name") == "qube (retro)" and item_rect(it).intersects(QRectF(*box.values())):
+                it["x"] = box["x"] - 4 - it["w"]
+        code = ean13(self.g_barcode.text()) or ean13_for(self.g_title.text() or word(self._lang(), "title"))
+        self._insert({"type": "barcode", "name": "Codice a barre", "text": code, **box})
 
     def _dup(self):
         i = self.canvas.sel
@@ -2181,6 +2573,11 @@ class CaseTab(QWidget):
         import storeart
         from widgets import PLATFORM_NAME
         self.g_title.setText(g.name)
+        self._found_ratings = {}
+        self._fill_ages()
+        self.g_barcode.clear()                         # numero e interno del gioco di prima
+        self.g_files["inside_image"].clear()
+        self.g_inside_text.clear()
         self.g_files["cover"].setText(str(covers.card_source(g) or ""))
         self.g_files["background"].setText(str(covers.background_source(g) or covers.tile_source(g) or ""))
         logo = covers._file(g.logo) or covers._steam(g, "logo_path")
@@ -2214,8 +2611,14 @@ class CaseTab(QWidget):
             return
         sz = sheet_size(self.doc["spine"])
         items = self.doc["items"]
-        keep = [it for it in items if it["type"] in ("qube", "age")]     # le grafiche di Qube restano sopra
-        rest = [it for it in items if it["type"] not in ("qube", "age")]
+        if self.doc.get("side") == "inside":           # nell'interno restano sopra anche il velo e le scritte
+            def above(it):
+                return it["w"] < sz.width() - 0.5 or it["h"] < sz.height() - 0.5
+        else:
+            def above(it):
+                return it["type"] in ("qube", "age")   # le grafiche di Qube restano sopra
+        keep = [it for it in items if above(it)]
+        rest = [it for it in items if not above(it)]
         items[:] = rest + [{"type": "image", "name": "Foglio intero", "path": path, "fit": "cover",
                             "x": 0, "y": 0, "w": sz.width(), "h": sz.height()}] + keep
         at = len(rest)
@@ -2252,12 +2655,20 @@ class CaseTab(QWidget):
                 self.g_details.setPlainText("\n".join(res["details"]))
             if res.get("languages"):
                 self.g_lang.setText(res["languages"])
+            before, value = self._found_ratings.get(self.g_rating_sys.currentData()), self.g_age.currentData()
+            self._found_ratings = res.get("ratings") or {}
+            if self.g_rating_sys.currentData() in self._found_ratings or value == before:
+                self._fill_ages()                      # anche per togliere quella trovata per il gioco di prima
             self._found_lang = res.get("case_lang", "")
             got = [n for k, n in (("cover", "copertina"), ("background", "sfondo"), ("logo", "logo")) if res.get(k)]
             if res.get("shots"):
                 got.append(f"{len(res['shots'])} schermate")
-            self.net_status.setText(f"Trovato «{res.get('found_name', title)}» su Steam: " + ", ".join(got) +
-                                    ". Premi «Crea layout».")
+            got += [f"{k.upper()} {v}" for k, v in self._found_ratings.items()]
+            system = self.g_rating_sys.currentData()
+            miss = ("" if system == "qube" or system in self._found_ratings else
+                    f" Steam non dà la valutazione {system.upper()}: controllala e sceglila tu.")
+            self.net_status.setText(f"Trovato «{res.get('found_name', title)}» su Steam: " + (", ".join(got) or "solo i testi") +
+                                    "." + miss + " Premi «Crea layout».")
         want = self.g_case_lang.currentData()
         run_bg(lambda: fetch_steam_art(title, dest, want), done)
 
@@ -2268,14 +2679,15 @@ class CaseTab(QWidget):
         self._picker.show()
 
     def _web_chosen(self, path: str, role: str):
-        if role in ("cover", "background", "logo"):
-            self.g_files[role].setText(path)
+        if role in ("cover", "background", "logo", "inside"):
+            self.g_files["inside_image" if role == "inside" else role].setText(path)
             self.net_status.setText("Immagine messa nei campi: premi «Crea layout», oppure trascinala sul foglio.")
         elif role == "shot":
             if self.g_shots.count() >= 3:
                 self.g_shots.takeItem(0)
             self.g_shots.addItem(path)
         elif role == "sheet":
+            self.view_mode.setCurrentIndex(V_SHEET)    # fronte, dorso e retro: mai sull'interno
             self._add_sheet(path)
 
     def _lang(self) -> str:
@@ -2292,15 +2704,18 @@ class CaseTab(QWidget):
                                 "«Cerca le grafiche del gioco», poi «Crea layout».")
 
     def _spec(self) -> dict:
-        age = self.g_age.currentText()
         return {"title": self.g_title.text().strip(), "subtitle": self.g_sub.text().strip(),
                 "label": self.g_label.text().strip(), "desc": self.g_desc.toPlainText().strip(),
                 "details": self.g_details.toPlainText().splitlines(), "style": self.g_style.currentData(),
                 "languages": self.g_lang.text().strip(), "case_lang": self._lang(),
                 "footer": self.g_footer.toPlainText().strip(),
-                "spine": self.g_spine.currentData(), "age": "" if age == "nessuna" else age,
+                "spine": self.g_spine.currentData(), "age": self.g_age.currentData() or "",
+                "rating_system": self.g_rating_sys.currentData(),
                 "cover": self.g_files["cover"].text().strip(), "background": self.g_files["background"].text().strip(),
                 "logo": self.g_files["logo"].text().strip(), "title_on_front": self.g_logo_front.isChecked(),
+                "barcode_on": self.g_barcode_on.isChecked(), "barcode": self.g_barcode.text().strip(),
+                "inside_on": self.g_inside.isChecked(), "inside_image": self.g_files["inside_image"].text().strip(),
+                "inside_title": self.g_inside_title.isChecked(), "inside_text": self.g_inside_text.toPlainText().strip(),
                 "shots": [self.g_shots.item(i).text() for i in range(self.g_shots.count())]}
 
     def _spec_to_form(self, sp: dict):
@@ -2318,33 +2733,86 @@ class CaseTab(QWidget):
         self.g_case_lang.blockSignals(False)
         self.g_style.setCurrentIndex(max(0, self.g_style.findData(sp.get("style", "dark"))))
         self.g_spine.setCurrentIndex(max(0, self.g_spine.findData(float(sp.get("spine", 14.0)))))
-        self.g_age.setCurrentIndex(max(0, self.g_age.findText(sp.get("age", "")) if sp.get("age") else 0))
+        self._found_ratings = {}
+        system = sp.get("rating_system") or ("qube" if sp.get("age") else "pegi")   # prima c'era solo il riquadro
+        self.g_rating_sys.setCurrentIndex(max(0, self.g_rating_sys.findData(system)))
+        self._fill_ages(sp.get("age", ""))
         for k, ed in self.g_files.items():
             ed.setText(sp.get(k, ""))
         self.g_shots.clear()
         for pth in sp.get("shots", [])[:3]:
             self.g_shots.addItem(pth)
         self.g_logo_front.setChecked(sp.get("title_on_front", True))
+        self.g_barcode_on.setChecked(sp.get("barcode_on", True))
+        self.g_barcode.setText(sp.get("barcode", ""))
+        self.g_inside_title.setChecked(sp.get("inside_title", True))
+        self.g_inside_text.setPlainText(sp.get("inside_text", ""))
 
     def _generate(self):
         self.set_doc(build(self._spec()))
+        self._check_inside()
+
+    def _generate_inside(self):
+        """Rifà solo l'interno, col dorso della copertina che c'è già."""
+        spec = {**self._spec(), "inside_on": True, "spine": self.case["spine"]}
+        self.case["inside"] = build_inside(spec)
+        self.case["inside_on"] = True
+        self.case["spec"] = {**(self.case.get("spec") or {}), "inside_on": True,
+                             **{k: spec[k] for k in ("inside_image", "inside_title", "inside_text")}}
+        self._sync_inside_box()
+        if self.view_mode.currentIndex() in (V_INSIDE, V_OPEN):
+            self._mode(self.view_mode.currentIndex())
+        else:
+            self.view_mode.setCurrentIndex(V_INSIDE)
+        self._check_inside()
+
+    def _check_inside(self):
+        """Avvisa se l'illustrazione dell'interno, larga quanto tutto il foglio, in stampa verrebbe sgranata."""
+        inside = inside_of(self.case)
+        dpi = [image_dpi(it) for it in (inside or {}).get("items", []) if it["type"] == "image" and it["x"] <= 0]
+        if dpi and 0 < dpi[0] < 100:
+            self.net_status.setText(f"L'immagine dell'interno è piccola per tutto il foglio ({dpi[0]:.0f} dpi): in stampa "
+                                    "può venire sgranata. Se puoi, scegline una larga almeno 1700 pixel.")
+
+    def _sync_inside_box(self):
+        self.g_inside.blockSignals(True)
+        self.g_inside.setChecked(inside_of(self.case) is not None)
+        self.g_inside.blockSignals(False)
+
+    def _inside_toggled(self, on: bool):
+        """Spento, l'interno non si stampa ma resta nella custodia: riacceso, ritorna con le sue modifiche."""
+        if on and not self.case.get("inside"):
+            self.case["inside"] = build_inside({**self._spec(), "spine": self.case["spine"]})
+        self.case["inside_on"] = on
+        if not on and self.view_mode.currentIndex() in (V_INSIDE, V_OPEN):
+            self.view_mode.setCurrentIndex(V_SHEET)
 
     def set_doc(self, doc: dict):
         self._spec_to_form(doc.get("spec") or {})
-        self.doc = doc
-        self.canvas.doc = doc
+        self.case = doc
+        self._sync_inside_box()
         self.view3d.doc = doc
-        self.view3d.invalidate()
-        self.canvas.sel = -1
+        if inside_of(doc) is None and self.view_mode.currentIndex() in (V_INSIDE, V_OPEN):
+            self.view_mode.setCurrentIndex(V_SHEET)
+        self._mode(self.view_mode.currentIndex())
+
+    def _edit(self, side: dict):
+        """Mette sul foglio la copertina o l'interno."""
+        if side is self.doc and side is self.canvas.doc:
+            return
+        self.canvas.set_crop(-1)
+        self.doc = self.canvas.doc = side
+        self.canvas.select(-1)
         self._fill_list()
-        self._show_props(-1)
-        self.canvas.update()
 
     # ---------------- vista
     def _mode(self, i: int):
-        self.canvas.mode = "closed" if i == 1 else "sheet"
-        self.stack.setCurrentIndex(1 if i == 2 else 0)
-        if i != 2:
+        if i in (V_INSIDE, V_OPEN) and inside_of(self.case) is None:
+            self.g_inside.setChecked(True)             # guardarlo lo accende (nelle custodie di prima non c'era)
+        self._edit(self.case["inside"] if i in (V_INSIDE, V_OPEN) else self.case)
+        self.canvas.mode = {V_CLOSED: "closed", V_OPEN: "open"}.get(i, "sheet")
+        self.stack.setCurrentIndex(1 if i == V_3D else 0)
+        if i != V_3D:
             self.spin3d.setChecked(False)
         self.view3d.invalidate()
         self.canvas.update()
@@ -2358,7 +2826,7 @@ class CaseTab(QWidget):
         path = QFileDialog.getSaveFileName(self, "Salva la custodia", self.path or "custodia.qcase.json",
                                            "Custodia Qube (*.qcase.json *.json)")[0]
         if path:
-            Path(path).write_text(json.dumps(self.doc, ensure_ascii=False, indent=1), encoding="utf-8")
+            Path(path).write_text(json.dumps(self.case, ensure_ascii=False, indent=1), encoding="utf-8")
             self.path = path
 
     def _open(self):
@@ -2376,10 +2844,10 @@ class CaseTab(QWidget):
         path, flt = QFileDialog.getSaveFileName(self, "Esporta PNG (300 dpi)", "custodia.png",
                                                 "PNG A4 da stampare, con crocini (*.png);;PNG del solo foglio, con abbondanza (*.png)")
         if path:
-            export_png(self.doc, path, a4="solo foglio" not in flt)
+            export_png(self.case, path, a4="solo foglio" not in flt)
 
     def _pdf(self):
         path = QFileDialog.getSaveFileName(self, "Esporta PDF da stampare", "custodia.pdf",
                                            "PDF A4 con crocini (*.pdf);;PDF al formato esatto, con abbondanza (*.pdf)")
         if path[0]:
-            export_pdf(self.doc, path[0], a4="esatto" not in path[1])
+            export_pdf(self.case, path[0], a4="esatto" not in path[1])
