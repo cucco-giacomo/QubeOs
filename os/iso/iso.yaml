@@ -9,3 +9,6 @@ grub2:
     - name: "Installa Qube OS (grafica di base)"
       linux: "/images/pxeboot/vmlinuz quiet rhgb root=live:CDLABEL=QubeOS-Live enforcing=0 rd.live.image nomodeset"
       initrd: "/images/pxeboot/initrd.img"
+    - name: "Installa Qube OS (mostra i messaggi di avvio)"
+      linux: "/images/pxeboot/vmlinuz root=live:CDLABEL=QubeOS-Live enforcing=0 rd.live.image systemd.show_status=1"
+      initrd: "/images/pxeboot/initrd.img"
