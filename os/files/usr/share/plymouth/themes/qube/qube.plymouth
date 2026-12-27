@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=Qube
-Description=Avvio di Qube OS: il cubo e tre puntini
+Description=Avvio di Qube OS: il cubo luminoso e la scritta QubeOs
 ModuleName=script
 
 [script]
