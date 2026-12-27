@@ -54,6 +54,27 @@ User=liveuser
 Session=qube-installer.desktop
 Relogin=true
 SDDM
+# la cartella dell'utente della ISO: nella ISO /var/home/liveuser restava di root, così l'utente non poteva
+# entrare (nessuna sessione partiva e SDDM chiedeva la password). Si ricrea con il proprietario giusto a ogni
+# avvio, prima della schermata di accesso.
+cat >/etc/systemd/system/qube-live-home.service <<'UNIT'
+[Unit]
+Description=Cartella dell'utente della ISO con il proprietario giusto
+Before=display-manager.service systemd-user-sessions.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash -c 'install -d -m 0700 -o liveuser -g liveuser /var/home/liveuser && cp -an /etc/skel/. /var/home/liveuser/ && chown -R liveuser:liveuser /var/home/liveuser'
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+systemctl enable qube-live-home.service
+# niente blocco schermo e niente portachiavi nella ISO (chiederebbero una password che l'utente non ha)
+mkdir -p /etc/xdg
+printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' >/etc/xdg/kscreenlockerrc
+printf '[Wallet]\nEnabled=false\n' >/etc/xdg/kwalletrc
 # polkit: nella ISO tutto consentito all'utente della ISO (bluetooth, rete)
 cat >/etc/polkit-1/rules.d/49-qube-live.rules <<'RULES'
 polkit.addRule(function(action, subject) { if (subject.user == "liveuser") return polkit.Result.YES; });
