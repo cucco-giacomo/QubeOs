@@ -30,7 +30,14 @@ HEIGHT = 183.0
 DISC = 120.0          # diametro del disco (mm)
 SAFE = 5.0            # margine di sicurezza dentro il taglio: i testi stanno qui dentro
 SPINES = [(14.0, "14 mm · DVD standard"), (9.0, "9 mm · slim"), (7.0, "7 mm · slim sottile"), (27.0, "27 mm · doppia")]
-AGES = ["", "3+", "7+", "12+", "16+", "18+"]
+# valutazioni: i loghi PEGI ed ESRB stanno in assets/ratings (sistema-valore.svg, col «+» scritto «plus»)
+RATING_SYSTEMS = [("pegi", "PEGI (Europa)"), ("esrb", "ESRB (America)"), ("qube", "Riquadro semplice")]
+RATINGS = {
+    "pegi": [(x, f"PEGI {x}") for x in ("3", "7", "12", "16", "18")],
+    "esrb": [("E", "E · Everyone"), ("E10+", "E10+ · Everyone 10+"), ("T", "T · Teen"), ("M", "M · Mature 17+"),
+             ("AO", "AO · Adults Only 18+"), ("RP", "RP · Rating Pending")],
+    "qube": [(x, x) for x in ("3+", "7+", "12+", "16+", "18+")],
+}
 PT = 0.3528           # 1 punto tipografico in mm
 
 STYLES = {   # sfondo, testo, testo secondario, riquadri, fascia chiara
@@ -366,8 +373,35 @@ def _draw_band(p: QPainter, r: QRectF, it: dict) -> None:
     badges.paint_qube(p, rr, it.get("label", ""), light)
 
 
+_ratings: dict = {}
+
+
+def rating_logo(system: str, value: str):
+    """Il logo vettoriale (QSvgRenderer) di una valutazione PEGI o ESRB, None se non c'è."""
+    if (system, value) not in _ratings:
+        from PySide6.QtSvg import QSvgRenderer
+        import icons
+        f = icons.asset(f"ratings/{system}-{value.replace('+', 'plus')}.svg")
+        logo = QSvgRenderer(str(f)) if value and Path(f).is_file() else None
+        _ratings[system, value] = logo if logo is not None and logo.isValid() else None
+    return _ratings[system, value]
+
+
+def rating_width(system: str, value: str, h: float) -> float:
+    """Larghezza (mm) del logo alto `h`: i loghi non si deformano mai."""
+    logo = rating_logo(system, value)
+    return h * logo.viewBoxF().width() / logo.viewBoxF().height() if logo is not None else h * 0.8
+
+
 def _draw_age(p: QPainter, r: QRectF, it: dict) -> None:
-    """Riquadro dell'età consigliata (generico, non un marchio di classificazione)."""
+    """La valutazione: il logo PEGI o ESRB, oppure un riquadro generico con l'età consigliata."""
+    logo = rating_logo(it.get("system", ""), it.get("text", ""))
+    if logo is not None:
+        w = min(r.width(), rating_width(it["system"], it["text"], r.height()))
+        h = w / rating_width(it["system"], it["text"], 1.0)
+        p.setRenderHint(QPainter.Antialiasing)
+        logo.render(p, QRectF(r.center().x() - w / 2, r.center().y() - h / 2, w, h))
+        return
     p.setRenderHint(QPainter.Antialiasing)
     path = QPainterPath()
     path.addRoundedRect(r, 1.2, 1.2)
@@ -470,7 +504,10 @@ def build(spec: dict) -> dict:
     img_top = pn["front"].top() + band_h
     add(type="image", name="Copertina", path=spec.get("cover", ""), x=fb.x(), y=img_top, w=fb.width(),
         h=fb.bottom() - img_top, fit="cover")
-    ins = 13.0 if spec.get("age") else 0.0          # spazio per l'età in basso a sinistra
+    rate = {"system": spec.get("rating_system", "qube"), "text": spec.get("age", "")}
+    front_h = 14.0 if rate["system"] == "qube" else 18.0
+    front_w = rating_width(rate["system"], rate["text"], front_h)
+    ins = front_w + 2 if spec.get("age") else 0.0   # spazio per l'età in basso a sinistra
     if spec.get("title_on_front", True):
         add(type="rect", name="Sfumatura del titolo", fill="#00000000", fill2="#d0000000", x=fb.x(), y=fb.bottom() - 62,
             w=fb.width(), h=62)
@@ -486,8 +523,8 @@ def build(spec: dict) -> dict:
                 spacing=115, upper=True, x=pn["front"].x() + SAFE + ins, y=pn["front"].bottom() - 16,
                 w=FACE_W - 2 * SAFE - 2 * ins, h=8)
     if spec.get("age"):   # l'età consigliata anche sul fronte, in basso a sinistra
-        add(type="age", name="Età consigliata (fronte)", text=spec["age"], label=word(lg, "age"), fill="#ffffff", color="#15171c",
-            x=pn["front"].x() + SAFE + 1, y=pn["front"].bottom() - SAFE - 14, w=11, h=14)
+        add(type="age", name="Valutazione (fronte)", **rate, label=word(lg, "age"), fill="#ffffff", color="#15171c",
+            x=pn["front"].x() + SAFE + 1, y=pn["front"].bottom() - SAFE - front_h, w=front_w, h=front_h)
     # ---- dorso: cubo in alto, titolo in verticale (dal basso verso l'alto), «qube» in fondo
     sb = panel_bleed(s, "spine")
     add(type="rect", name="Fondo del dorso", fill=bg, fill2=QColor(bg).darker(125).name(), x=sb.x(), y=sb.y(),
@@ -588,9 +625,10 @@ def build(spec: dict) -> dict:
         x=bb.x(), y=strip_y - 3, w=bb.width(), h=bb.bottom() - strip_y + 3)
     tx = x0
     if spec.get("age"):
-        add(type="age", name="Età consigliata", text=spec["age"], label=word(lg, "age"), fill=ink, color=bg,
-            x=x0, y=strip_y, w=12, h=15)
-        tx += 16
+        back_w = rating_width(rate["system"], rate["text"], 15.0)
+        add(type="age", name="Valutazione", **rate, label=word(lg, "age"), fill=ink, color=bg,
+            x=x0, y=strip_y, w=back_w, h=15)
+        tx += back_w + 4
     qx = x0 + cw                                       # dove finisce «qube»: a destra, o accanto al codice a barre
     if spec.get("barcode_on", True):
         add(type="barcode", name="Codice a barre", text=ean13(spec.get("barcode", "")) or ean13_for(spec["title"]),
@@ -1598,6 +1636,7 @@ def fetch_steam_art(title: str, dest: Path, lang: str = "auto") -> dict:
     if shots:
         out["shots"] = shots
     if d:
+        out["ratings"] = steam_ratings(d)
         out["desc"] = storeart._plain(d.get("short_description", ""))
         det = []
         if d.get("genres"):
@@ -1609,6 +1648,19 @@ def fetch_steam_art(title: str, dest: Path, lang: str = "auto") -> dict:
             det.append(word(lang, "rel") + ": " + rel)
         out["details"] = det
         out["languages"] = ", ".join(storeart._languages(d.get("supported_languages", "")))
+    return out
+
+
+def steam_ratings(data: dict) -> dict:
+    """Le valutazioni ufficiali del gioco dalla sua pagina Steam: {"pegi": "12", "esrb": "T"} (solo quelle che ci sono)."""
+    out = {}
+    raw = data.get("ratings")
+    for system in ("pegi", "esrb"):
+        got = (raw.get(system) or {}) if isinstance(raw, dict) else {}
+        v = str(got.get("rating", "") if isinstance(got, dict) else "").strip().upper()
+        v = {"E10": "E10+", "EC": "E"}.get(v, v)
+        if v in dict(RATINGS[system]):
+            out[system] = v
     return out
 
 
@@ -1844,7 +1896,7 @@ def _thumb(url: str) -> QImage:
     return img
 
 
-TYPE_NAMES = {"image": "Immagine", "text": "Testo", "qube": "Fascia Qube", "rect": "Riquadro", "age": "Età",
+TYPE_NAMES = {"image": "Immagine", "text": "Testo", "qube": "Fascia Qube", "rect": "Riquadro", "age": "Valutazione",
               "barcode": "Codice a barre"}
 
 
@@ -2012,8 +2064,14 @@ class CaseTab(QWidget):
             self.g_spine.addItem(n, mm)
         f.addRow("Dorso", self.g_spine)
         self.g_age = QComboBox()
-        self.g_age.addItems(["nessuna"] + AGES[1:])
-        f.addRow("Età consigliata", self.g_age)
+        self.g_rating_sys = QComboBox()
+        for k, n in RATING_SYSTEMS:
+            self.g_rating_sys.addItem(n, k)
+        self._found_ratings = {}                       # quelle vere del gioco trovate su Steam: {"pegi": "12", …}
+        self._fill_ages()
+        self.g_rating_sys.currentIndexChanged.connect(lambda _i: self._fill_ages())
+        f.addRow("Classificazione", self.g_rating_sys)
+        f.addRow("Valutazione", self.g_age)
         self.g_barcode_on = QCheckBox("Codice a barre sul retro")
         self.g_barcode_on.setChecked(True)
         f.addRow("", self.g_barcode_on)
@@ -2148,6 +2206,11 @@ class CaseTab(QWidget):
         self.p_shadow.toggled.connect(lambda x: self._set("shadow", x))
         self.p_light = QCheckBox("Fascia per temi chiari (viola)")
         self.p_light.toggled.connect(lambda x: self._set("light", x))
+        self.p_rating = QComboBox()
+        for sys_, _n in RATING_SYSTEMS:
+            for val, n in RATINGS[sys_]:
+                self.p_rating.addItem(n if sys_ == "pegi" else f"{'ESRB' if sys_ == 'esrb' else 'Riquadro'} {n}", (sys_, val))
+        self.p_rating.currentIndexChanged.connect(self._set_rating)
         self.p_align = QComboBox()
         for k, n in (("left", "Sinistra"), ("center", "Centro"), ("right", "Destra")):
             self.p_align.addItem(n, k)
@@ -2189,7 +2252,7 @@ class CaseTab(QWidget):
         self.p_name = QLineEdit()
         self.p_name.editingFinished.connect(lambda: (self._set("name", self.p_name.text()), self._fill_list()))
         self._rows = {}
-        for lab, wdg in (("Nome", self.p_name), ("Testo", self.p_text), ("Dimensione", self.p_size),
+        for lab, wdg in (("Nome", self.p_name), ("Valutazione", self.p_rating), ("Testo", self.p_text), ("Dimensione", self.p_size),
                          ("Colore", self.p_color), ("Allineamento", self.p_align), ("In verticale", self.p_valign),
                          ("Direzione", self.p_rot), ("", self.p_bold), (" ", self.p_upper), ("  ", self.p_shadow),
                          ("Immagine", self.p_img), ("Inquadra", self.p_crop), ("Adattamento", self.p_fit), ("Inquadratura", self.p_reset),
@@ -2216,6 +2279,16 @@ class CaseTab(QWidget):
         self._side_sc, self._side_w = sc, w
         self._fit_side()
         return sc
+
+    def _fill_ages(self, value: str = ""):
+        """Le valutazioni del sistema scelto. Da un sistema all'altro non si convertono (sono giudizi diversi): si
+        rimette quella vera del gioco, se Steam la dà."""
+        system = self.g_rating_sys.currentData()
+        self.g_age.clear()
+        self.g_age.addItem("nessuna", "")
+        for v, n in RATINGS[system]:
+            self.g_age.addItem(n, v)
+        self.g_age.setCurrentIndex(max(0, self.g_age.findData(value or self._found_ratings.get(system, ""))))
 
     def _fit_side(self):
         """Il pannello è sempre largo quanto serve ai suoi campi (con i caratteri del sistema, i temi…): niente tagli."""
@@ -2255,12 +2328,14 @@ class CaseTab(QWidget):
     def _show_props(self, i: int):
         it = self.doc["items"][i] if 0 <= i < len(self.doc["items"]) else None
         t = it["type"] if it else ""
+        logo = t == "age" and it.get("system", "qube") != "qube"      # nei loghi non c'è niente da colorare o scrivere
         vis = {
-            self.p_name: bool(it), self.p_text: t in ("text", "age", "qube", "barcode"), self.p_size: t == "text",
-            self.p_color: t in ("text", "age"), self.p_align: t == "text", self.p_valign: t == "text",
+            self.p_name: bool(it), self.p_rating: t == "age",
+            self.p_text: t in ("text", "age", "qube", "barcode") and not logo, self.p_size: t == "text",
+            self.p_color: t in ("text", "age") and not logo, self.p_align: t == "text", self.p_valign: t == "text",
             self.p_rot: t in ("text", "image", "qube"), self.p_bold: t == "text", self.p_upper: t == "text",
             self.p_shadow: t == "text", self.p_img: t == "image", self.p_crop: t == "image", self.p_fit: t == "image",
-            self.p_reset: t == "image", self.p_fill: t in ("rect", "age"), self.p_fill2: t == "rect",
+            self.p_reset: t == "image", self.p_fill: t in ("rect", "age") and not logo, self.p_fill2: t == "rect",
             self.p_light: t == "qube", self.p_opacity: bool(it),
         }
         for wdg, on in vis.items():
@@ -2275,6 +2350,10 @@ class CaseTab(QWidget):
         self._loading = True
         self.p_name.setText(it.get("name", ""))
         self.p_text.setPlainText(it.get("label", "") if t == "qube" else it.get("text", ""))
+        if t == "age":
+            want = (it.get("system", "qube"), it.get("text", ""))
+            self.p_rating.setCurrentIndex(next((n for n in range(self.p_rating.count())
+                                                if tuple(self.p_rating.itemData(n)) == want), -1))
         self.p_size.setValue(float(it.get("size", 10)))
         self.p_color.set_value(it.get("color", "#ffffff"))
         self.p_fill.set_value(it.get("fill", "#000000"))
@@ -2302,6 +2381,19 @@ class CaseTab(QWidget):
         if key == "text" and it["type"] == "qube":
             key = "label"
         it[key] = val
+        self.canvas.update()
+
+    def _set_rating(self, i: int):
+        """Cambia la valutazione scelta sul foglio: stessa altezza e stesso angolo, larghezza secondo il logo."""
+        items = self.doc["items"]
+        if self._loading or i < 0 or not (0 <= self.canvas.sel < len(items)):
+            return
+        it = items[self.canvas.sel]
+        if it["type"] != "age":
+            return
+        it["system"], it["text"] = self.p_rating.itemData(i)
+        it["w"] = rating_width(it["system"], it["text"], it["h"])
+        self._show_props(self.canvas.sel)
         self.canvas.update()
 
     def _on_canvas_change(self):
@@ -2481,6 +2573,8 @@ class CaseTab(QWidget):
         import storeart
         from widgets import PLATFORM_NAME
         self.g_title.setText(g.name)
+        self._found_ratings = {}
+        self._fill_ages()
         self.g_barcode.clear()                         # numero e interno del gioco di prima
         self.g_files["inside_image"].clear()
         self.g_inside_text.clear()
@@ -2561,12 +2655,20 @@ class CaseTab(QWidget):
                 self.g_details.setPlainText("\n".join(res["details"]))
             if res.get("languages"):
                 self.g_lang.setText(res["languages"])
+            before, value = self._found_ratings.get(self.g_rating_sys.currentData()), self.g_age.currentData()
+            self._found_ratings = res.get("ratings") or {}
+            if self.g_rating_sys.currentData() in self._found_ratings or value == before:
+                self._fill_ages()                      # anche per togliere quella trovata per il gioco di prima
             self._found_lang = res.get("case_lang", "")
             got = [n for k, n in (("cover", "copertina"), ("background", "sfondo"), ("logo", "logo")) if res.get(k)]
             if res.get("shots"):
                 got.append(f"{len(res['shots'])} schermate")
-            self.net_status.setText(f"Trovato «{res.get('found_name', title)}» su Steam: " + ", ".join(got) +
-                                    ". Premi «Crea layout».")
+            got += [f"{k.upper()} {v}" for k, v in self._found_ratings.items()]
+            system = self.g_rating_sys.currentData()
+            miss = ("" if system == "qube" or system in self._found_ratings else
+                    f" Steam non dà la valutazione {system.upper()}: controllala e sceglila tu.")
+            self.net_status.setText(f"Trovato «{res.get('found_name', title)}» su Steam: " + (", ".join(got) or "solo i testi") +
+                                    "." + miss + " Premi «Crea layout».")
         want = self.g_case_lang.currentData()
         run_bg(lambda: fetch_steam_art(title, dest, want), done)
 
@@ -2602,13 +2704,13 @@ class CaseTab(QWidget):
                                 "«Cerca le grafiche del gioco», poi «Crea layout».")
 
     def _spec(self) -> dict:
-        age = self.g_age.currentText()
         return {"title": self.g_title.text().strip(), "subtitle": self.g_sub.text().strip(),
                 "label": self.g_label.text().strip(), "desc": self.g_desc.toPlainText().strip(),
                 "details": self.g_details.toPlainText().splitlines(), "style": self.g_style.currentData(),
                 "languages": self.g_lang.text().strip(), "case_lang": self._lang(),
                 "footer": self.g_footer.toPlainText().strip(),
-                "spine": self.g_spine.currentData(), "age": "" if age == "nessuna" else age,
+                "spine": self.g_spine.currentData(), "age": self.g_age.currentData() or "",
+                "rating_system": self.g_rating_sys.currentData(),
                 "cover": self.g_files["cover"].text().strip(), "background": self.g_files["background"].text().strip(),
                 "logo": self.g_files["logo"].text().strip(), "title_on_front": self.g_logo_front.isChecked(),
                 "barcode_on": self.g_barcode_on.isChecked(), "barcode": self.g_barcode.text().strip(),
@@ -2631,7 +2733,10 @@ class CaseTab(QWidget):
         self.g_case_lang.blockSignals(False)
         self.g_style.setCurrentIndex(max(0, self.g_style.findData(sp.get("style", "dark"))))
         self.g_spine.setCurrentIndex(max(0, self.g_spine.findData(float(sp.get("spine", 14.0)))))
-        self.g_age.setCurrentIndex(max(0, self.g_age.findText(sp.get("age", "")) if sp.get("age") else 0))
+        self._found_ratings = {}
+        system = sp.get("rating_system") or ("qube" if sp.get("age") else "pegi")   # prima c'era solo il riquadro
+        self.g_rating_sys.setCurrentIndex(max(0, self.g_rating_sys.findData(system)))
+        self._fill_ages(sp.get("age", ""))
         for k, ed in self.g_files.items():
             ed.setText(sp.get(k, ""))
         self.g_shots.clear()
