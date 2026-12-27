@@ -34,6 +34,8 @@ while :; do
     # crash: si riparte (ma se crasha subito tre volte di fila, si apre il desktop per non restare al nero)
     if [ $(( $(date +%s) - start )) -lt 20 ]; then tries=$((tries + 1)); else tries=0; fi
     if [ "$tries" -ge 3 ]; then
+        # nella ISO live non c'è una sessione desktop da scegliere: si apre direttamente Plasma
+        [ "${1:-}" = "--installer" ] && exec /usr/bin/startplasma-wayland
         /usr/bin/qube-session-select desktop --no-logout
         exit 1
     fi
