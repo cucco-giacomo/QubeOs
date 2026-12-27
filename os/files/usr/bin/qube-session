@@ -8,7 +8,10 @@ set -u
 CONF="$HOME/.config/environment.d/qube-display.conf"
 [ -f "$CONF" ] && set -a && . "$CONF" && set +a
 
-args=(-e -f --xwayland-count 2 --adaptive-sync --hdr-enabled --hdr-itm-enabled)
+args=(-f --xwayland-count 2 --adaptive-sync --hdr-enabled --hdr-itm-enabled)
+# -e (integrazione Steam) solo nella sessione di gioco: nell'installer non serve, e senza Steam aperto può
+# lasciare la finestra di Qube invisibile
+[ "${1:-}" = "--installer" ] || args=(-e "${args[@]}")
 [ -n "${SCREEN_WIDTH:-}" ] && args+=(-W "$SCREEN_WIDTH" -w "$SCREEN_WIDTH")
 [ -n "${SCREEN_HEIGHT:-}" ] && args+=(-H "$SCREEN_HEIGHT" -h "$SCREEN_HEIGHT")
 [ -n "${CUSTOM_REFRESH_RATES:-}" ] && args+=(-r "${CUSTOM_REFRESH_RATES##*,}")

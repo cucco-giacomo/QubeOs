@@ -24,6 +24,9 @@ REG = Path("/usr/share/qube-os/registry").read_text().strip() if Path("/usr/shar
     else "ghcr.io/qubeteam"
 LOCAL = Path("/usr/share/qube-os/live-image").read_text().strip() if Path("/usr/share/qube-os/live-image").exists() \
     else f"{REG}/qubeos:stable"
+# nella ISO vale il registro da cui è stata fatta la ISO (quello in cui ci sono davvero le immagini)
+if Path("/usr/share/qube-os/live-image").exists():
+    REG = LOCAL.rsplit("/", 1)[0]
 SB_KEY = "/usr/share/ublue-os/sb_pubkey.der"
 MOK_PASSWORD = "universalblue"        # la password di Universal Blue per registrare la chiave (MOK)
 
